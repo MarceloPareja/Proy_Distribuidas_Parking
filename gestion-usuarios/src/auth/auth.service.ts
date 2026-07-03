@@ -1,6 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { ConfigService } from '@nestjs/config';
 import { UsersService } from '../users/users.service';
 import { endpointPermission } from './entities/endpointPermission.entity';
 import { EndpointPermissionRepository } from './repositories/endpointPermissions.repository';
@@ -10,6 +11,7 @@ export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    private configService: ConfigService,
     private readonly endpointPermissionRepository: EndpointPermissionRepository,
   ) {}
 
@@ -56,5 +58,16 @@ export class AuthService {
     }
 
     return endpointPermission.allowedRoles.some((role: string) => userRoles.includes(role));
+  }
+
+  async returnPublicKey() {
+    const publicKeyBase64 = this.configService.get('JWT_PUBLIC_KEY');
+    const publicKey = Buffer.from(publicKeyBase64, 'base64').toString('utf-8');
+    return {
+      alg: 'RS256',
+      kty: 'RSA',
+      use: 'sig',
+      pem: publicKey // Tus microservicios consumirán este string
+    };
   }
 }

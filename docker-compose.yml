@@ -99,6 +99,12 @@ services:
       DB_USUARIO: usuarios
       DB_CONTRASENA: usuarios
       DB_NOMBRE: usuarios
+      ROOT_USER_NAME: super
+      ROOT_USER_LASTNAME: usuario
+      ROOT_USER_DNI: 1728143247
+      JWT_SECRET: mysecretkey,
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
     depends_on:
       db-usuarios:
         condition: service_healthy

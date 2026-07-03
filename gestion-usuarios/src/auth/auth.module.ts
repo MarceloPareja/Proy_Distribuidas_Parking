@@ -7,6 +7,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import {RoleusersModule} from "../roleusers/roleusers.module";
+import { EndpointPermissionRepository } from './repositories/endpointPermissions.repository';
 
 @Module({
   imports: [
@@ -17,13 +18,13 @@ import {RoleusersModule} from "../roleusers/roleusers.module";
       imports: [ConfigModule],  
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET'),
+        privateKey: configService.get<string>('JWT_PRIVATE_KEY'),
         signOptions: { expiresIn: '1h' },
       }),
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, JwtStrategy, EndpointPermissionRepository],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

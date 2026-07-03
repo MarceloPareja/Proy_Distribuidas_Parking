@@ -1,8 +1,9 @@
-import { Controller, Get, Post, Body, Patch, Param } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Patch, Param, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBearerAuth } from '@nestjs/swagger';
 import { PersonasService } from './personas.service';
 import { CreatePersonaDto } from './dto/create-persona.dto';
 import { UpdatePersonaDto } from './dto/update-persona.dto';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 
 @ApiTags('Personas')
 @Controller('personas')
@@ -18,9 +19,11 @@ export class PersonasController {
     return this.personasService.create(createPersonaDto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
   @ApiOperation({ summary: 'Listar personas', description: 'Obtiene la lista de todas las personas registradas' })
   @ApiResponse({ status: 200, description: 'Lista de personas obtenida exitosamente' })
+  @ApiBearerAuth()
   findAll() {
     return this.personasService.findAll();
   }

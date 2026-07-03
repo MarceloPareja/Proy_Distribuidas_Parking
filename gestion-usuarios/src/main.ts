@@ -8,14 +8,14 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe());
 
   const config = new DocumentBuilder()
+    .addBearerAuth()
     .setTitle('Gestión de Usuarios')
     .setDescription('API para la gestión de usuarios, personas, roles y asignación de roles del sistema de Parking')
     .setVersion('1.0')
-    .addServer('/api/usuarios')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, document);
+  SwaggerModule.setup('api/usuarios/docs', app, document);
 
   await app.listen(process.env.PORT ?? 3001);
 }

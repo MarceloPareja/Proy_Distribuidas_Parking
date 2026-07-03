@@ -56,4 +56,20 @@ export class AuthController {
       roles: req.user.roles,
     };
   }
+
+  @ApiOperation({ summary: 'Obtener la clave pública para la verificación de JWT' })
+  @ApiResponse({
+    status: 200,
+    description: 'Retorna la clave pública en formato PEM para la verificación de JWT.',
+    example: {
+      alg: 'RS256',
+      kty: 'RSA',
+      use: 'sig',
+      pem: '-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7V1Z5...IDAQAB\n-----END PUBLIC KEY-----'
+    }
+  })
+  @Get('jwks')
+  async getJwks() {
+    return this.authService.returnPublicKey();
+  }
 }

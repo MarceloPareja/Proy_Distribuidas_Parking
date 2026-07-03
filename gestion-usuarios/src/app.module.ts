@@ -14,6 +14,7 @@ import { Role } from './roles/entities/role.entity';
 import { UserRole } from './roleusers/entities/roleuser.entity';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AuthModule } from './auth/auth.module';
+import { SeederService } from './utils/seeder.service';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -39,5 +40,6 @@ import { AuthModule } from './auth/auth.module';
     EventEmitterModule.forRoot(),
     AuthModule
   ],
+  providers: [SeederService],
 })
 export class AppModule {}
