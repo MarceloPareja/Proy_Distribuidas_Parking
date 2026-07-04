@@ -1,5 +1,5 @@
 import { Controller, Get, Post, Body, Patch, Param, UseGuards } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBearerAuth } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBearerAuth, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { PersonasService } from './personas.service';
 import { CreatePersonaDto } from './dto/create-persona.dto';
 import { UpdatePersonaDto } from './dto/update-persona.dto';
@@ -19,20 +19,24 @@ export class PersonasController {
     return this.personasService.create(createPersonaDto);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get()
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Listar personas', description: 'Obtiene la lista de todas las personas registradas' })
   @ApiResponse({ status: 200, description: 'Lista de personas obtenida exitosamente' })
-  @ApiBearerAuth()
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   findAll() {
     return this.personasService.findAll();
   }
 
   @Get(':id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Obtener persona por ID', description: 'Busca una persona por su identificador UUID' })
   @ApiParam({ name: 'id', description: 'UUID de la persona', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
   @ApiResponse({ status: 200, description: 'Persona encontrada' })
   @ApiResponse({ status: 404, description: 'Persona no encontrada' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   findOne(@Param('id') id: string) {
     return this.personasService.findOne(id);
   }
@@ -47,31 +51,39 @@ export class PersonasController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Actualizar persona', description: 'Actualiza los datos de una persona existente' })
   @ApiParam({ name: 'id', description: 'UUID de la persona a actualizar', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
   @ApiResponse({ status: 200, description: 'Persona actualizada exitosamente' })
   @ApiResponse({ status: 400, description: 'Datos de entrada inválidos' })
   @ApiResponse({ status: 404, description: 'Persona no encontrada' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   update(@Param('id') id: string, @Body() updatePersonaDto: UpdatePersonaDto) {
     return this.personasService.update(id, updatePersonaDto);
   }
 
   @Patch('/activate/:id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Activar persona', description: 'Activa una persona previamente desactivada' })
   @ApiParam({ name: 'id', description: 'UUID de la persona a activar', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
   @ApiResponse({ status: 200, description: 'Persona activada exitosamente' })
   @ApiResponse({ status: 404, description: 'Persona no encontrada' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   activate(@Param('id') id: string) {
     return this.personasService.activate(id);
   }
 
   @Patch('/deactivate/:id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Desactivar persona', description: 'Desactiva una persona (borrado lógico)' })
   @ApiParam({ name: 'id', description: 'UUID de la persona a desactivar', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
   @ApiResponse({ status: 200, description: 'Persona desactivada exitosamente' })
   @ApiResponse({ status: 404, description: 'Persona no encontrada' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   deactivate(@Param('id') id: string) {
     return this.personasService.deactivate(id);
   }
-
 }

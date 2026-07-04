@@ -7,6 +7,7 @@ import { Auto } from './vehiculos/entities/auto.entity';
 import { Motocicleta } from './vehiculos/entities/motocicleta.entity';
 import { Camioneta } from './vehiculos/entities/camioneta.entity';
 import { GatewayModule } from './gateway/gateway.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { GatewayModule } from './gateway/gateway.module';
     }),
     VehiculosModule,
     GatewayModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

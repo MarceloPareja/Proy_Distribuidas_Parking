@@ -1,11 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, ParseUUIDPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Patch, Param, Delete, ParseUUIDPipe, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBearerAuth, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { RolesService } from './roles.service';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { RoleName } from './enums/role-name.enum';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 
 @ApiTags('Roles')
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 @Controller('roles')
 export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
@@ -15,6 +18,7 @@ export class RolesController {
   @ApiResponse({ status: 201, description: 'Rol creado exitosamente' })
   @ApiResponse({ status: 400, description: 'Datos de entrada inválidos o rol no pertenece al enum' })
   @ApiResponse({ status: 409, description: 'Ya existe un rol con ese nombre' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   create(@Body() createRoleDto: CreateRoleDto) {
     return this.rolesService.create(createRoleDto);
   }
@@ -22,6 +26,7 @@ export class RolesController {
   @Get()
   @ApiOperation({ summary: 'Listar roles', description: 'Obtiene la lista de todos los roles del sistema' })
   @ApiResponse({ status: 200, description: 'Lista de roles obtenida exitosamente' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   findAll() {
     return this.rolesService.findAll();
   }
@@ -29,6 +34,7 @@ export class RolesController {
   @Get('available')
   @ApiOperation({ summary: 'Listar roles disponibles del enum', description: 'Devuelve los valores válidos del enum RoleName' })
   @ApiResponse({ status: 200, description: 'Lista de roles disponibles del enum' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   getAvailableRoles() {
     return this.rolesService.getAvailableRoles();
   }
@@ -38,6 +44,7 @@ export class RolesController {
   @ApiParam({ name: 'id', description: 'UUID del rol', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
   @ApiResponse({ status: 200, description: 'Rol encontrado' })
   @ApiResponse({ status: 404, description: 'Rol no encontrado' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.rolesService.findOne(id);
   }
@@ -47,6 +54,7 @@ export class RolesController {
   @ApiParam({ name: 'name', description: 'Nombre del rol (enum)', example: 'ADMIN', enum: RoleName })
   @ApiResponse({ status: 200, description: 'Rol encontrado' })
   @ApiResponse({ status: 404, description: 'Rol no encontrado' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   findByName(@Param('name') name: RoleName){
     return this.rolesService.findByName(name);
   }
@@ -56,6 +64,7 @@ export class RolesController {
   @ApiParam({ name: 'id', description: 'UUID del rol a activar', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
   @ApiResponse({ status: 200, description: 'Rol activado exitosamente' })
   @ApiResponse({ status: 404, description: 'Rol no encontrado' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   activate(@Param('id') id: string) {
     return this.rolesService.activate(id);
   }
@@ -65,10 +74,10 @@ export class RolesController {
   @ApiParam({ name: 'id', description: 'UUID del rol a desactivar', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
   @ApiResponse({ status: 200, description: 'Rol desactivado exitosamente' })
   @ApiResponse({ status: 404, description: 'Rol no encontrado' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   deactivate(@Param('id') id: string) {
     return this.rolesService.deactivate(id);
   }
-  
 
   @Patch(':id')
   @ApiOperation({ summary: 'Actualizar rol', description: 'Actualiza los datos de un rol existente' })
@@ -76,6 +85,7 @@ export class RolesController {
   @ApiResponse({ status: 200, description: 'Rol actualizado exitosamente' })
   @ApiResponse({ status: 400, description: 'Datos de entrada inválidos' })
   @ApiResponse({ status: 404, description: 'Rol no encontrado' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() updateRoleDto: UpdateRoleDto,
@@ -88,6 +98,7 @@ export class RolesController {
   @ApiParam({ name: 'id', description: 'UUID del rol a eliminar', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
   @ApiResponse({ status: 200, description: 'Rol eliminado exitosamente' })
   @ApiResponse({ status: 404, description: 'Rol no encontrado' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.rolesService.remove(id);
   }

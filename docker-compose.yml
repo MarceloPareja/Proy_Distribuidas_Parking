@@ -80,6 +80,7 @@ services:
       DB_NOMBRE: vehiculos
       ZONAS_SERVICE_URL: http://host.docker.internal:8080
       GESTION_USUARIOS_URL: http://gestion-usuarios:3001
+      PUBLIC_KEY_URL: ${PUBLIC_KEY_URL}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

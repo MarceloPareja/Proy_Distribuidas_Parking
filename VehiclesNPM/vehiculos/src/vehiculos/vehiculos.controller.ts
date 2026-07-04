@@ -1,16 +1,19 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
 import { VehiculosService } from './vehiculos.service';
 import { CreateVehiculoDto } from './dto/create-vehiculo.dto';
 import { UpdateAutoDto, UpdateCamionetaDto, UpdateMotocicletaDto, UpdateVehiculoDto, UpdateVehiculoPipe } from './dto/update-vehiculo.dto';
 import { UUID } from 'node:crypto';
-import { ApiOperation, ApiResponse, ApiBadRequestResponse, ApiConflictResponse, ApiNotFoundResponse, ApiExtraModels, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiBadRequestResponse, ApiConflictResponse, ApiNotFoundResponse, ApiExtraModels, ApiParam, ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Vehiculo } from './entities/vehiculo.entity';
+import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 
 @ApiTags('vehiculos')
+@UseGuards(JwtAuthGuard)
 @Controller('vehiculos')
 export class VehiculosController {
   constructor(private readonly vehiculosService: VehiculosService) { }
 
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Crear un nuevo vehículo' })
   @ApiResponse({ status: 201, description: 'Vehículo creado exitosamente.' })
   @ApiBadRequestResponse({ description: 'Datos de entrada inválidos.' })
@@ -20,6 +23,7 @@ export class VehiculosController {
     return this.vehiculosService.create(createVehiculoDto);
   }
 
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Retorna una lista de vehículos' })
   @ApiResponse({ status: 200, description: 'Lista de vehículos retornada exitosamente.', type: [Vehiculo] })
   @Get()
@@ -27,6 +31,7 @@ export class VehiculosController {
     return this.vehiculosService.findAll();
   }
 
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Busca un vehículo por Id' })
   @ApiResponse({ status: 200, description: 'Vehículo encontrado exitosamente.', type: Vehiculo })
   @ApiNotFoundResponse({ description: 'Vehículo no encontrado.' })
@@ -38,6 +43,7 @@ export class VehiculosController {
 
   //Endpoint clave para integraciones externas (sistema de tickets, LPR):
   //consulta por placa, no por UUID interno.
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Busca un vehículo por placa' })
   @ApiResponse({ status: 200, description: 'Vehículo encontrado exitosamente.', type: Vehiculo })
   @ApiNotFoundResponse({ description: 'Vehículo no encontrado.' })
@@ -48,6 +54,7 @@ export class VehiculosController {
   }
 
   //Vehículos asociados a una persona (gestion-usuarios), ej. "mis vehículos".
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Busca vehículos por Id de propietario' })
   @ApiResponse({ status: 200, description: 'Vehículos encontrados exitosamente.', type: Vehiculo, isArray: true })
   @ApiNotFoundResponse({ description: 'No se encontraron vehículos para el propietario.' })
@@ -57,6 +64,7 @@ export class VehiculosController {
     return this.vehiculosService.findByPropietario(idPropietario);
   }
 
+  @ApiBearerAuth()
   @ApiOperation({summary: 'Actualiza un vehículo por Id'})
   @ApiNotFoundResponse({ description: 'Vehículo no encontrado.' })
   @ApiBadRequestResponse({ description: 'Datos de entrada inválidos.' })
@@ -70,6 +78,7 @@ export class VehiculosController {
 
   //Revierte la baja lógica (DELETE). Opcionalmente reasigna propietario,
   //ej. el vehículo fue vendido y vuelve a operar con otro dueño.
+  @ApiBearerAuth()
   @ApiOperation({summary: 'Reactivar un vehículo dado su Id'})
   @ApiNotFoundResponse({ description: 'Vehículo no encontrado.' })
   @ApiBadRequestResponse({ description: 'Datos de entrada inválidos.' })
@@ -80,6 +89,7 @@ export class VehiculosController {
     return this.vehiculosService.reactivar(id, idPropietario);
   }
 
+  @ApiBearerAuth()
   @ApiOperation({summary: 'Elimina un vehículo por Id'})
   @ApiNotFoundResponse({ description: 'Vehículo no encontrado.' })
   @ApiResponse({ status: 200, description: 'Vehículo eliminado exitosamente.'})

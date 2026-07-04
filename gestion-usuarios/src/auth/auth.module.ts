@@ -17,10 +17,17 @@ import { EndpointPermissionRepository } from './repositories/endpointPermissions
     JwtModule.registerAsync({
       imports: [ConfigModule],  
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        privateKey: configService.get<string>('JWT_PRIVATE_KEY'),
-        signOptions: { expiresIn: '1h' },
-      }),
+      useFactory: (configService: ConfigService) => {
+        const privateKeyBase64 = configService.get<string>('JWT_PRIVATE_KEY');
+        const privateKey = Buffer.from(privateKeyBase64!, 'base64').toString('utf-8');
+        const publicKeyBase64 = configService.get<string>('JWT_PUBLIC_KEY');
+        const publicKey = Buffer.from(publicKeyBase64!, 'base64').toString('utf-8');
+        return {
+          privateKey,
+          publicKey,
+          signOptions: { expiresIn: '1h', algorithm: 'RS256' },
+        };
+      },
     }),
   ],
   controllers: [AuthController],

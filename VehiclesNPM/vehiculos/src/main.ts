@@ -13,6 +13,7 @@ async function bootstrap() {
   }));
 
   const config = new DocumentBuilder()
+  .addBearerAuth()
   .setTitle('Servicio Vehiculos')
   .setDescription('Desripcion de la API y los endpoints para el servicio de vehículos.')
   .setVersion('1.0')

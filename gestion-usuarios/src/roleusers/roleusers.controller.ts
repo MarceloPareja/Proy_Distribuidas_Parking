@@ -1,10 +1,13 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, ParseUUIDPipe } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Patch, Param, Delete, ParseUUIDPipe, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBearerAuth, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { RoleusersService } from './roleusers.service';
 import { CreateRoleuserDto } from './dto/create-roleuser.dto';
 import { UpdateRoleuserDto } from './dto/update-roleuser.dto';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 
 @ApiTags('Role-Users')
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 @Controller('roleusers')
 export class RoleusersController {
   constructor(private readonly roleusersService: RoleusersService) {}
@@ -15,6 +18,7 @@ export class RoleusersController {
   @ApiResponse({ status: 201, description: 'Rol asignado al usuario exitosamente' })
   @ApiResponse({ status: 400, description: 'Datos de entrada inválidos' })
   @ApiResponse({ status: 409, description: 'La asignación ya existe' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   create(@Body() createRoleuserDto: CreateRoleuserDto) {
     return this.roleusersService.create(createRoleuserDto);
   }
@@ -23,6 +27,7 @@ export class RoleusersController {
   @Get()
   @ApiOperation({ summary: 'Listar asignaciones rol-usuario', description: 'Obtiene todas las asignaciones de roles a usuarios' })
   @ApiResponse({ status: 200, description: 'Lista de asignaciones obtenida exitosamente' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   findAll() {
     return this.roleusersService.findAll();
   }
@@ -33,6 +38,7 @@ export class RoleusersController {
   @ApiParam({ name: 'id_user', description: 'UUID del usuario', example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479' })
   @ApiResponse({ status: 200, description: 'Asignaciones del usuario obtenidas' })
   @ApiResponse({ status: 404, description: 'Usuario no encontrado' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   findByUser(@Param('id_user', ParseUUIDPipe) id_user: string) {
     return this.roleusersService.findByUser(id_user);
   }
@@ -42,6 +48,7 @@ export class RoleusersController {
   @ApiParam({ name: 'role_name', description: 'Nombre del rol', example: 'ADMIN' })
   @ApiResponse({ status: 200, description: 'Usuarios con el rol obtenidos' })
   @ApiResponse({ status: 404, description: 'Rol no encontrado' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   findByRole(@Param('role_name', ParseUUIDPipe) role_name: string) {
     return this.roleusersService.findByRole(role_name);
   }
@@ -53,6 +60,7 @@ export class RoleusersController {
   @ApiParam({ name: 'id_role', description: 'UUID del rol', example: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' })
   @ApiResponse({ status: 200, description: 'Asignación encontrada' })
   @ApiResponse({ status: 404, description: 'Asignación no encontrada' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   findOne(
     @Param('id_user', ParseUUIDPipe) id_user: string,
     @Param('id_role', ParseUUIDPipe) id_role: string,
@@ -67,6 +75,7 @@ export class RoleusersController {
   @ApiParam({ name: 'id_role', description: 'UUID del rol', example: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' })
   @ApiResponse({ status: 200, description: 'Asignación activada exitosamente' })
   @ApiResponse({ status: 404, description: 'Asignación no encontrada' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   activate(
     @Param('id_user', ParseUUIDPipe) id_user: string,
     @Param('id_role', ParseUUIDPipe) id_role: string
@@ -80,6 +89,7 @@ export class RoleusersController {
   @ApiParam({ name: 'id_role', description: 'UUID del rol', example: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' })
   @ApiResponse({ status: 200, description: 'Asignación desactivada exitosamente' })
   @ApiResponse({ status: 404, description: 'Asignación no encontrada' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   deactivate(
     @Param('id_user', ParseUUIDPipe) id_user: string,
     @Param('id_role', ParseUUIDPipe) id_role: string,
@@ -94,6 +104,7 @@ export class RoleusersController {
   @ApiParam({ name: 'id_role', description: 'UUID del rol', example: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' })
   @ApiResponse({ status: 200, description: 'Asignación eliminada exitosamente' })
   @ApiResponse({ status: 404, description: 'Asignación no encontrada' })
+  @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   remove(
     @Param('id_user', ParseUUIDPipe) id_user: string,
     @Param('id_role', ParseUUIDPipe) id_role: string,
