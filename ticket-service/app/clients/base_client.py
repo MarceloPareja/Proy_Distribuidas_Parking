@@ -1,0 +1,20 @@
+import httpx
+
+from app.utils.exceptions import ServicioExternoException
+
+
+class BaseHttpClient:
+    def __init__(self, base_url: str, timeout: float = 5.0):
+        self.base_url = base_url
+        self.timeout = timeout
+
+    async def get(self, path: str) -> httpx.Response:
+        try:
+            async with httpx.AsyncClient(
+                base_url=self.base_url, timeout=self.timeout
+            ) as client:
+                return await client.get(path)
+        except httpx.RequestError as exc:
+            raise ServicioExternoException(
+                f"No se pudo conectar con {self.base_url}: {exc}"
+            )

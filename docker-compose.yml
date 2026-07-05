@@ -51,6 +51,15 @@ services:
       timeout: 5s
       retries: 5
 
+  db-tickets:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tickets
+    volumes:
+      - db-tickets-data:/var/lib/postgresql/data
+
   # ─────────────── MICROSERVICIOS ───────────────
 
   zonas:
@@ -111,6 +120,24 @@ services:
         condition: service_healthy
     ports:
       - "3001:3001"
+
+  ticket-service:
+    build: ./ticket-service
+    ports:
+      - "8002:8002"
+    environment:
+      DB_HOST: db-tickets
+      DB_PORT: 5432
+      DB_NAME: tickets
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      TARIFA_ESPACIO: "1.50"
+      TARIFA_HORA_MINIMA: "1.0"
+      ZONAS_URL: http://zonas:8080
+      VEHICULOS_URL: http://vehiculos:3000
+      USUARIOS_URL: http://gestion-usuarios:3001
+    depends_on:
+      - db-tickets
 
   # ─────────────── INFRAESTRUCTURA ───────────────
 

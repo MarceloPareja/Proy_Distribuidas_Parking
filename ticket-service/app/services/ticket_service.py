@@ -1,0 +1,130 @@
+import uuid
+from datetime import datetime, timezone
+
+from app.core.config import settings
+from app.models.ticket import Ticket
+from app.repositories.ticket_repository import TicketRepository
+from app.schemas.ticket import TicketAnular, TicketCreate, TicketRegistrarSalida
+from app.utils.enums import EstadoTicket
+from app.utils.exceptions import (
+    EspacioNoDisponibleException,
+    EspacioOcupadoException,
+    EstadoInvalidoException,
+    TicketNoEncontradoException,
+    VehiculoNoEncontradoException,
+)
+
+
+class TicketService:
+    def __init__(
+        self,
+        ticket_repository: TicketRepository,
+        zonas_client,
+        vehiculos_client,
+    ):
+        self.ticket_repository = ticket_repository
+        self.zonas_client = zonas_client
+        self.vehiculos_client = vehiculos_client
+
+    async def create_ticket(
+        self, data: TicketCreate, id_empleado: uuid.UUID
+    ) -> Ticket:
+        # 1. Validar que el espacio exista y esté disponible (llamada a ModuloZonas)
+        disponible = await self.zonas_client.verificar_espacio_disponible(
+            data.id_espacio
+        )
+        if not disponible:
+            raise EspacioNoDisponibleException(
+                f"El espacio {data.id_espacio} no está disponible"
+            )
+
+        # 2. Validar que el vehículo exista (llamada a Servicio de Vehículos)
+        vehiculo_existe = await self.vehiculos_client.verificar_vehiculo(
+            data.id_vehiculo
+        )
+        if not vehiculo_existe:
+            raise VehiculoNoEncontradoException(
+                f"El vehículo {data.id_vehiculo} no existe"
+            )
+
+        # 3. Regla de negocio local: no puede haber dos tickets activos
+        #    para el mismo espacio
+        ticket_activo = await self.ticket_repository.get_activo_by_espacio(
+            data.id_espacio
+        )
+        if ticket_activo:
+            raise EspacioOcupadoException(
+                f"El espacio {data.id_espacio} ya tiene un ticket activo"
+            )
+
+        nuevo_ticket = Ticket(
+            id_espacio=data.id_espacio,
+            id_usuario=data.id_usuario,
+            id_vehiculo=data.id_vehiculo,
+            id_empleado=id_empleado,
+            codigo_ticket=self._generar_codigo_ticket(),
+            estado_ticket=EstadoTicket.ACTIVO,
+        )
+        return await self.ticket_repository.create(nuevo_ticket)
+
+    async def registrar_salida(
+        self, id_ticket: uuid.UUID, data: TicketRegistrarSalida
+    ) -> Ticket:
+        ticket = await self._get_ticket_o_falla(id_ticket)
+
+        if ticket.estado_ticket != EstadoTicket.ACTIVO:
+            raise EstadoInvalidoException(
+                f"El ticket {ticket.codigo_ticket} no está activo, "
+                f"estado actual: {ticket.estado_ticket}"
+            )
+
+        ticket.fecha_hora_salida = data.fecha_hora_salida or datetime.now(
+            timezone.utc
+        )
+        ticket.valor_recaudado = self._calcular_valor_recaudado(
+            ticket.fecha_hora_ingreso, ticket.fecha_hora_salida
+        )
+        ticket.estado_ticket = EstadoTicket.PAGADO
+
+        return await self.ticket_repository.update(ticket)
+
+    async def anular_ticket(
+        self, id_ticket: uuid.UUID, data: TicketAnular
+    ) -> Ticket:
+        ticket = await self._get_ticket_o_falla(id_ticket)
+
+        if ticket.estado_ticket != EstadoTicket.ACTIVO:
+            raise EstadoInvalidoException(
+                f"Solo se pueden anular tickets activos. "
+                f"Estado actual: {ticket.estado_ticket}"
+            )
+
+        ticket.estado_ticket = EstadoTicket.ANULADO
+        return await self.ticket_repository.update(ticket)
+
+    async def get_ticket(self, id_ticket: uuid.UUID) -> Ticket:
+        return await self._get_ticket_o_falla(id_ticket)
+
+    # ---------- helpers privados ----------
+
+    async def _get_ticket_o_falla(self, id_ticket: uuid.UUID) -> Ticket:
+        ticket = await self.ticket_repository.get_by_id(id_ticket)
+        if not ticket:
+            raise TicketNoEncontradoException(
+                f"No existe un ticket con id {id_ticket}"
+            )
+        return ticket
+
+    @staticmethod
+    def _generar_codigo_ticket() -> str:
+        fecha = datetime.now(timezone.utc).strftime("%Y%m%d")
+        sufijo = uuid.uuid4().hex[:6].upper()
+        return f"TCK-{fecha}-{sufijo}"
+
+    @staticmethod
+    def _calcular_valor_recaudado(
+        ingreso: datetime, salida: datetime
+    ) -> float:
+        horas = (salida - ingreso).total_seconds() / 3600
+        horas = max(horas, settings.TARIFA_HORA_MINIMA)  # cobro mínimo, ej. 1 hora
+        return round(horas * settings.TARIFA_ESPACIO, 2)
