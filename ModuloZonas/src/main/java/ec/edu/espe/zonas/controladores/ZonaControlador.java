@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 @RequiredArgsConstructor //Instancia las variables que se instancien como final
 //Si no tiene uri en post mapping apunta a la ruta general del controlador
 @Tag(name = "Zonas", description = "Operaciones relacionadas con las zonas de parqueo")
-@SecurityRequirement(name = "BearerAuth")
+@SecurityRequirement(name = "bearerAuth")
 public class ZonaControlador {
     private final ZonaServicio servicio;
 

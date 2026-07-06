@@ -50,9 +50,11 @@ def get_ticket_service(
     ticket_repository: Annotated[TicketRepository, Depends(get_ticket_repository)],
     zonas_client: Annotated[ZonasClient, Depends(get_zonas_client)],
     vehiculos_client: Annotated[VehiculosClient, Depends(get_vehiculos_client)],
+    token: Annotated[str | None, Header(alias="Authorization")] = None,
 ) -> TicketService:
     return TicketService(
         ticket_repository=ticket_repository,
         zonas_client=zonas_client,
         vehiculos_client=vehiculos_client,
+        token=token,
     )

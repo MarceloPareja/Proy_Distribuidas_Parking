@@ -8,12 +8,13 @@ class BaseHttpClient:
         self.base_url = base_url
         self.timeout = timeout
 
-    async def get(self, path: str) -> httpx.Response:
+    async def get(self, path: str, token: str | None = None) -> httpx.Response:
+        headers = {"Authorization": token} if token else {}
         try:
             async with httpx.AsyncClient(
                 base_url=self.base_url, timeout=self.timeout
             ) as client:
-                return await client.get(path)
+                return await client.get(path, headers=headers)
         except httpx.RequestError as exc:
             raise ServicioExternoException(
                 f"No se pudo conectar con {self.base_url}: {exc}"

@@ -1,7 +1,8 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Depends
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPBearer
 
 from app.api.v1.router import api_router
 from app.core.config import settings
@@ -23,10 +24,13 @@ async def lifespan(app: FastAPI):
     # Shutdown: liberar recursos si aplica
 
 
+security_scheme = HTTPBearer()
+
 app = FastAPI(
     title=settings.APP_NAME,
     version="1.0.0",
     lifespan=lifespan,
+    dependencies=[Depends(security_scheme)]
 )
 
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)

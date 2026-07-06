@@ -72,14 +72,26 @@ export class EndpointPermissionRepository {
     { path: '/api/usuarios/roleusers/deactivate/:id_user/:id_role', method: 'PATCH', allowedRoles: [RoleName.ADMIN] },
     { path: '/api/usuarios/roleusers/:id_user/:id_role', method: 'DELETE', allowedRoles: [RoleName.ADMIN] },
 
-    // Recaudador
-    { path: '/tickets', method: 'POST', allowedRoles: [RoleName.RECAUDADOR] },
-    { path: '/tickets/:id/cobrar', method: 'PATCH', allowedRoles: [RoleName.RECAUDADOR] },
+    // Recaudador y tickets
+    { path: '/api/v1/tickets/', method: 'POST', allowedRoles: [RoleName.RECAUDADOR, RoleName.ADMIN, RoleName.ROOT] },
+    { path: '/api/v1/tickets/:id', method: 'GET', allowedRoles: [RoleName.RECAUDADOR, RoleName.ADMIN, RoleName.ROOT] },
+    { path: '/api/v1/tickets/:id/salida', method: 'PATCH', allowedRoles: [RoleName.RECAUDADOR, RoleName.ADMIN, RoleName.ROOT] },
+    { path: '/api/v1/tickets/:id/anular', method: 'PATCH', allowedRoles: [RoleName.RECAUDADOR, RoleName.ADMIN, RoleName.ROOT] },
 
     // Root
     { path: '/api/usuarios/roles/:id', method: 'DELETE', allowedRoles: [RoleName.ROOT] },
     { path: '/api/usuarios/users/:id', method: 'DELETE', allowedRoles: [RoleName.ROOT] },
     { path: '/api/usuarios/roleusers/:id_user/:id_role', method: 'DELETE', allowedRoles: [RoleName.ROOT] },
+
+    // Asignaciones y Auditoría
+    { path: '/api/asignaciones', method: 'POST', allowedRoles: [RoleName.ADMIN, RoleName.ROOT] },
+    { path: '/api/asignaciones', method: 'GET', allowedRoles: [RoleName.ADMIN, RoleName.ROOT] },
+    { path: '/api/asignaciones/propietario/:userId', method: 'GET', allowedRoles: [RoleName.ADMIN, RoleName.ROOT, RoleName.CLIENTE] },
+    { path: '/api/asignaciones/:userId/:vehicleId', method: 'GET', allowedRoles: [RoleName.ADMIN, RoleName.ROOT, RoleName.CLIENTE] },
+    { path: '/api/asignaciones/:userId/:vehicleId', method: 'PATCH', allowedRoles: [RoleName.ADMIN, RoleName.ROOT] },
+    { path: '/api/asignaciones/:userId/:vehicleId', method: 'DELETE', allowedRoles: [RoleName.ADMIN, RoleName.ROOT] },
+    { path: '/api/auditoria', method: 'GET', allowedRoles: [RoleName.ADMIN, RoleName.ROOT] },
+    { path: '/api/auditoria/:userId/:vehicleId', method: 'GET', allowedRoles: [RoleName.ADMIN, RoleName.ROOT] },
   ];
 
   async find(options: { where: { path: string; method: string } }): Promise<endpointPermission | undefined> {

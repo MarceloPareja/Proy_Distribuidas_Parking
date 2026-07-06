@@ -23,26 +23,28 @@ class TicketService:
         ticket_repository: TicketRepository,
         zonas_client,
         vehiculos_client,
+        token: str | None = None,
     ):
         self.ticket_repository = ticket_repository
         self.zonas_client = zonas_client
         self.vehiculos_client = vehiculos_client
+        self.token = token
 
     async def create_ticket(
         self, data: TicketCreate, id_empleado: uuid.UUID
     ) -> Ticket:
-        espacio = await self.zonas_client.obtener_espacio(data.id_espacio)
+        espacio = await self.zonas_client.obtener_espacio(data.id_espacio, self.token)
         if espacio is None or espacio.get("estado") != "DISPONIBLE":
             raise EspacioNoDisponibleException(
                 f"El espacio {data.id_espacio} no está disponible"
             )
 
         categoria_zona = await self.zonas_client.obtener_categoria_zona(
-            espacio["idZona"]
+            espacio["idZona"], self.token
         )
 
         categoria_vehiculo = await self.vehiculos_client.obtener_categoria_vehiculo(
-            data.placa
+            data.placa, self.token
         )
 
         ticket_activo = await self.ticket_repository.get_activo_by_espacio(

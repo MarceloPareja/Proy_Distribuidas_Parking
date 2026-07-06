@@ -100,7 +100,8 @@ services:
                 kong.service.request.set_header("X-User-Roles", table.concat(user.roles or {}, ","))
               end
 
-  # Docs Zonas (Público, sin bloque de plugins)
+  # Docs Zonas (Público — se elimina Authorization para evitar que Spring Security
+  # intente validar el JWT en el endpoint de docs)
   - name: zonas-docs-service
     url: http://zonas:8080/v3/api-docs
     routes:
@@ -108,6 +109,12 @@ services:
         paths:
           - /docs/zonas
         strip_path: true
+    plugins:
+      - name: request-transformer
+        config:
+          remove:
+            headers:
+              - Authorization
 
   # ==========================================
   # SERVICIO VEHICULOS (API Protegida)
@@ -262,10 +269,9 @@ services:
                 kong.service.request.set_header("X-User-Roles", table.concat(user.roles or {}, ","))
               end
 
-# Docs Usuarios (Público, sin bloque de plugins)
+# Docs Usuarios (Público — apunta al endpoint JSON real de NestJS Swagger)
   - name: gestion-usuarios-docs-service
-    # Aquí está la corrección:
-    url: http://gestion-usuarios:3001/docs-json
+    url: http://gestion-usuarios:3001/api/usuarios/docs-json
     routes:
       - name: gestion-usuarios-docs-route
         paths:
@@ -349,6 +355,89 @@ services:
         paths:
           - /docs/tickets
         strip_path: true
+  # ==========================================
+  # SERVICIO ASIGNACIONES (API Protegida)
+  # ==========================================
+  - name: assignment-service
+    url: http://assignment-service:3002
+    routes:
+      - name: asignaciones-route
+        paths:
+          - /api/asignaciones
+        strip_path: false
+      - name: auditoria-route
+        paths:
+          - /api/auditoria
+        strip_path: false
+    plugins:
+      - name: pre-function
+        config:
+          access:
+            - |
+              local http = require "resty.http"
+              local cjson = require "cjson.safe"
+              local httpc = http.new()
+
+              local method = kong.request.get_method()
+              if method == "OPTIONS" then
+                return
+              end
+              local path = kong.request.get_path()
+
+              local public_paths = {
+                "^/api/usuarios/auth/login",
+                "^/api/usuarios/auth/jwks",
+                "^/api/usuarios/personas",
+                "^/api/gateway/vehiculos/",
+                "^/api/gateway/ingresos",
+                "^/api/gateway/salidas"
+              }
+              for _, p in ipairs(public_paths) do
+                if string.match(path, p) then
+                  return
+                end
+              end
+
+              local auth_header = kong.request.get_header("Authorization")
+              if not auth_header then
+                return kong.response.exit(401, { message = "Falta el header Authorization" })
+              end
+              
+              local res, err = httpc:request_uri("http://gestion-usuarios:3001/auth/validate", {
+                method = "GET",
+                headers = {
+                  ["Authorization"] = auth_header,
+                  ["X-Original-Method"] = method,
+                  ["X-Original-Path"] = path,
+                },
+                timeout = 3000,
+              })
+
+              if not res then
+                kong.log.err("auth-validate error: ", err)
+                return kong.response.exit(502, { message = "No se pudo validar la identidad" })
+              end
+
+              if res.status ~= 200 then
+                return kong.response.exit(res.status, res.body)
+              end
+
+              local user = cjson.decode(res.body)
+              if user then
+                kong.service.request.set_header("X-User-Id", tostring(user.userId or ""))
+                kong.service.request.set_header("X-User-Username", tostring(user.username or ""))
+                kong.service.request.set_header("X-User-Roles", table.concat(user.roles or {}, ","))
+              end
+
+  # Docs Asignaciones (Público, sin bloque de plugins)
+  - name: assignment-docs-service
+    url: http://assignment-service:3002/api/asignaciones/docs-json
+    routes:
+      - name: assignment-docs-route
+        paths:
+          - /docs/asignaciones
+        strip_path: true
+
 # Consumer autorizado a llamar /api/vehiculos y /api/gateway.
 consumers:
   - username: sistema-tickets
