@@ -15,29 +15,27 @@ class ZonasClient(BaseHttpClient):
         self._zonas_cache_expira: datetime | None = None
         self._ZONAS_CACHE_TTL = timedelta(minutes=5)
 
-    async def verificar_espacio_disponible(self, id_espacio: uuid.UUID) -> bool:
-        response = await self.get(f"/api/v1/espacios/{id_espacio}")
-
-        if response.status_code == 404:
-            return False
-        response.raise_for_status()
-
-        espacio = response.json()
-        return espacio.get("estado") == "DISPONIBLE"
-
-    async def obtener_espacio(self, id_espacio: uuid.UUID) -> dict | None:
-        """Útil si más adelante quieres mostrar datos del espacio
-        (código, tipo) en la respuesta del ticket."""
-        response = await self.get(f"/api/v1/espacios/{id_espacio}")
-        if response.status_code == 404:
-            return None
+    async def obtener_espacios(self) -> list[dict]:
+        """ModuloZonas no expone GET /api/v1/espacios/{id} (da 405 —
+        esa ruta solo existe para PUT/DELETE/POST). Traemos todos y
+        filtramos en memoria, igual que con las zonas (camino B)."""
+        response = await self.get("/api/v1/espacios/")
         response.raise_for_status()
         return response.json()
 
+    async def obtener_espacio(self, id_espacio: uuid.UUID) -> dict | None:
+        espacios = await self.obtener_espacios()
+        return next(
+            (e for e in espacios if e["id"] == str(id_espacio)), None
+        )
+
+    async def verificar_espacio_disponible(self, id_espacio: uuid.UUID) -> bool:
+        espacio = await self.obtener_espacio(id_espacio)
+        if espacio is None:
+            return False
+        return espacio.get("estado") == "DISPONIBLE"
+
     async def obtener_zonas(self) -> list[dict]:
-        """Trae todas las zonas con su `tipo`. Cacheado 5 min porque
-        ModuloZonas no tiene un GET por id de zona (camino B) y las
-        zonas casi no cambian."""
         ahora = datetime.utcnow()
         if self._zonas_cache is not None and self._zonas_cache_expira > ahora:
             return self._zonas_cache
@@ -50,10 +48,6 @@ class ZonasClient(BaseHttpClient):
         return self._zonas_cache
 
     async def obtener_categoria_zona(self, id_zona: uuid.UUID | str) -> CategoriaZona:
-        """A partir del `idZona` que viene en la respuesta de /espacios/{id}
-        (el EspacioResponseDTO solo trae idZona/nombreZona, no la zona
-        anidada), busca esa zona en /api/v1/zonas/ y mapea su `tipo`
-        a CategoriaZona (VIP vs ESTANDAR)."""
         zonas = await self.obtener_zonas()
         zona = next((z for z in zonas if z["id"] == str(id_zona)), None)
         if zona is None:

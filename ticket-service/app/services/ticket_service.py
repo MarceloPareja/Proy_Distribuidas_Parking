@@ -31,27 +31,20 @@ class TicketService:
     async def create_ticket(
         self, data: TicketCreate, id_empleado: uuid.UUID
     ) -> Ticket:
-        # 1. Validar que el espacio exista y esté disponible (llamada a ModuloZonas)
         espacio = await self.zonas_client.obtener_espacio(data.id_espacio)
         if espacio is None or espacio.get("estado") != "DISPONIBLE":
             raise EspacioNoDisponibleException(
                 f"El espacio {data.id_espacio} no está disponible"
             )
 
-        # 1b. Categoría de zona (camino B: idZona plano -> buscar en /zonas/)
         categoria_zona = await self.zonas_client.obtener_categoria_zona(
             espacio["idZona"]
         )
 
-        # 2. Validar que el vehículo exista y sacar su categoría
-        #    (obtener_categoria_vehiculo ya lanza VehiculoNoEncontradoException
-        #    si no existe, así que no hace falta verificar_vehiculo aparte)
         categoria_vehiculo = await self.vehiculos_client.obtener_categoria_vehiculo(
-            data.id_vehiculo
+            data.placa
         )
 
-        # 3. Regla de negocio local: no puede haber dos tickets activos
-        #    para el mismo espacio
         ticket_activo = await self.ticket_repository.get_activo_by_espacio(
             data.id_espacio
         )
@@ -65,7 +58,7 @@ class TicketService:
         nuevo_ticket = Ticket(
             id_espacio=data.id_espacio,
             id_usuario=data.id_usuario,
-            id_vehiculo=data.id_vehiculo,
+            placa=data.placa,
             id_empleado=id_empleado,
             codigo_ticket=self._generar_codigo_ticket(),
             estado_ticket=EstadoTicket.ACTIVO,

@@ -22,7 +22,7 @@ class Ticket(Base):
     # Referencias a otros microservicios (sin FK, se validan por HTTP)
     id_espacio: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     id_usuario: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
-    id_vehiculo: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    placa: Mapped[str] = mapped_column(String(15), nullable=False, index=True)
     id_empleado: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
 
     codigo_ticket: Mapped[str] = mapped_column(
@@ -37,7 +37,11 @@ class Ticket(Base):
     )
 
     estado_ticket: Mapped[EstadoTicket] = mapped_column(
-        SqlEnum(EstadoTicket, name="estado_ticket_enum"),
+        SqlEnum(
+            EstadoTicket,
+            name="estado_ticket_enum",
+            values_callable=lambda enum_cls: [e.value for e in enum_cls],
+        ),
         default=EstadoTicket.ACTIVO,
         nullable=False,
     )

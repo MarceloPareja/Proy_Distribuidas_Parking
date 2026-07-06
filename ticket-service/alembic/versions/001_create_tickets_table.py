@@ -21,7 +21,6 @@ def upgrade() -> None:
     estado_ticket_enum = postgresql.ENUM(
         "activo", "pagado", "anulado", name="estado_ticket_enum"
     )
-    estado_ticket_enum.create(op.get_bind())
 
     op.create_table(
         "tickets",

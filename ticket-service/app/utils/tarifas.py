@@ -3,14 +3,26 @@ from app.utils.enums import (
 )
 from app.utils.exceptions import ServicioExternoException
 
+
 def mapear_categoria_vehiculo(tipo_externo: str) -> CategoriaVehiculo:
-    if tipo_externo == TipoVehiculoExterno.MOTOCICLETA.value:
+    tipo_normalizado = tipo_externo.strip().lower()
+
+    if tipo_normalizado == TipoVehiculoExterno.MOTOCICLETA.value.lower():
         return CategoriaVehiculo.MOTO
-    if tipo_externo in (TipoVehiculoExterno.AUTO.value, TipoVehiculoExterno.CAMIONETA.value):
+    if tipo_normalizado in (
+        TipoVehiculoExterno.AUTO.value.lower(),
+        TipoVehiculoExterno.CAMIONETA.value.lower(),
+    ):
         return CategoriaVehiculo.AUTO_CAMIONETA
-    raise ServicioExternoException(f"Tipo de vehículo no reconocido para tarifas: {tipo_externo}")
+
+    raise ServicioExternoException(
+        f"Tipo de vehículo no reconocido para tarifas: {tipo_externo}"
+    )
+
 
 def mapear_categoria_zona(tipo_externo: str) -> CategoriaZona:
-    if tipo_externo == TipoZonaExterno.VIP.value:
+    tipo_normalizado = tipo_externo.strip().lower()
+
+    if tipo_normalizado == TipoZonaExterno.VIP.value.lower():
         return CategoriaZona.VIP
     return CategoriaZona.ESTANDAR

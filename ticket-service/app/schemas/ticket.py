@@ -9,7 +9,7 @@ from app.utils.enums import CategoriaVehiculo, CategoriaZona, EstadoTicket
 class TicketBase(BaseModel):
     id_espacio: uuid.UUID
     id_usuario: uuid.UUID
-    id_vehiculo: uuid.UUID
+    placa: str = Field(..., min_length=1, max_length=15)
 
 
 class TicketCreate(TicketBase):
@@ -19,13 +19,10 @@ class TicketCreate(TicketBase):
 
 
 class TicketRegistrarSalida(BaseModel):
-    """Body para PATCH /tickets/{id}/salida.
-    Puede ir vacío: la fecha de salida se toma en el server."""
     fecha_hora_salida: datetime | None = None
 
 
 class TicketAnular(BaseModel):
-    """Body para PATCH /tickets/{id}/anular."""
     motivo: str | None = Field(default=None, max_length=255)
 
 
