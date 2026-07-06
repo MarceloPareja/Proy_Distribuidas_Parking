@@ -8,6 +8,7 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe());
 
   const config = new DocumentBuilder()
+    .addServer('/api/usuarios')
     .addBearerAuth()
     .setTitle('Gestión de Usuarios')
     .setDescription('API para la gestión de usuarios, personas, roles y asignación de roles del sistema de Parking')

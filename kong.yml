@@ -1,48 +1,6 @@
 _format_version: "3.0"
 
-x-auth-plugin: &auth-plugin
-  name: pre-function
-  config:
-    access:
-      - |
-        local http = require "resty.http"
-        local cjson = require "cjson.safe"
-        local httpc = http.new()
-
-        local method = kong.request.get_method()
-        local path = kong.request.get_path()  -- path del CLIENTE, antes de strip_path
-        local auth_header = kong.request.get_header("Authorization")
-        if not auth_header then
-          return kong.response.exit(401, { message = "Falta el header Authorization" })
-        end
-        
-
-        local res, err = httpc:request_uri("http://gestion-usuarios:3001/auth/validate", {
-          method = "GET",
-          headers = {
-            ["Authorization"] = auth_header,
-            ["X-Original-Method"] = method,
-            ["X-Original-Path"] = path,
-          },
-          timeout = 3000,
-        })
-
-        if not res then
-          kong.log.err("auth-validate error: ", err)
-          return kong.response.exit(502, { message = "No se pudo validar la identidad" })
-        end
-
-        if res.status ~= 200 then
-          return kong.response.exit(res.status, res.body)
-        end
-
-        local user = cjson.decode(res.body)
-        if user then
-          kong.service.request.set_header("X-User-Id", tostring(user.userId or ""))
-          kong.service.request.set_header("X-User-Username", tostring(user.username or ""))
-          kong.service.request.set_header("X-User-Roles", table.concat(user.roles or {}, ","))
-        end
-
+# El plugin de CORS se mantiene global para que aplique a todo (API y Docs)
 plugins:
   - name: cors
     config:
@@ -71,15 +29,62 @@ plugins:
       max_age: 3600
 
 services:
-  # Zonas corre DENTRO de Docker, usamos el nombre "zonas"
+  # ==========================================
+  # SERVICIO ZONAS (API Protegida)
+  # ==========================================
   - name: zonas-espacios-service
     url: http://zonas:8080
     routes:
       - name: zonas-espacios-route
         paths:
-          - /api/zonas
+          - /api/v1/zonas
         strip_path: false
+    plugins:
+      - name: pre-function
+        config:
+          access:
+            - |
+              local http = require "resty.http"
+              local cjson = require "cjson.safe"
+              local httpc = http.new()
 
+              local method = kong.request.get_method()
+              if method == "OPTIONS" then
+                return
+              end
+              local path = kong.request.get_path()
+              local auth_header = kong.request.get_header("Authorization")
+              if not auth_header then
+                return kong.response.exit(401, { message = "Falta el header Authorization" })
+              end
+              
+              local res, err = httpc:request_uri("http://gestion-usuarios:3001/auth/validate", {
+                method = "GET",
+                headers = {
+                  ["Authorization"] = auth_header,
+                  ["X-Original-Method"] = method,
+                  ["X-Original-Path"] = path,
+                },
+                timeout = 3000,
+              })
+
+              if not res then
+                kong.log.err("auth-validate error: ", err)
+                return kong.response.exit(502, { message = "No se pudo validar la identidad" })
+              end
+
+              if res.status ~= 200 then
+                return kong.response.exit(res.status, res.body)
+              end
+
+              local user = cjson.decode(res.body)
+              if user then
+                kong.service.request.set_header("X-User-Id", tostring(user.userId or ""))
+                kong.service.request.set_header("X-User-Username", tostring(user.username or ""))
+                kong.service.request.set_header("X-User-Roles", table.concat(user.roles or {}, ","))
+              end
+
+  # Docs Zonas (Público, sin bloque de plugins)
   - name: zonas-docs-service
     url: http://zonas:8080/v3/api-docs
     routes:
@@ -88,7 +93,9 @@ services:
           - /docs/zonas
         strip_path: true
 
-  # Vehículos corre DENTRO de Docker, usamos el nombre del contenedor "vehiculos"
+  # ==========================================
+  # SERVICIO VEHICULOS (API Protegida)
+  # ==========================================
   - name: vehiculos-service
     url: http://vehiculos:3000
     routes:
@@ -100,7 +107,52 @@ services:
         paths:
           - /api/gateway
         strip_path: false
+    plugins:
+      - name: pre-function
+        config:
+          access:
+            - |
+              local http = require "resty.http"
+              local cjson = require "cjson.safe"
+              local httpc = http.new()
 
+              local method = kong.request.get_method()
+              if method == "OPTIONS" then
+                return
+              end
+              local path = kong.request.get_path()
+              local auth_header = kong.request.get_header("Authorization")
+              if not auth_header then
+                return kong.response.exit(401, { message = "Falta el header Authorization" })
+              end
+              
+              local res, err = httpc:request_uri("http://gestion-usuarios:3001/auth/validate", {
+                method = "GET",
+                headers = {
+                  ["Authorization"] = auth_header,
+                  ["X-Original-Method"] = method,
+                  ["X-Original-Path"] = path,
+                },
+                timeout = 3000,
+              })
+
+              if not res then
+                kong.log.err("auth-validate error: ", err)
+                return kong.response.exit(502, { message = "No se pudo validar la identidad" })
+              end
+
+              if res.status ~= 200 then
+                return kong.response.exit(res.status, res.body)
+              end
+
+              local user = cjson.decode(res.body)
+              if user then
+                kong.service.request.set_header("X-User-Id", tostring(user.userId or ""))
+                kong.service.request.set_header("X-User-Username", tostring(user.username or ""))
+                kong.service.request.set_header("X-User-Roles", table.concat(user.roles or {}, ","))
+              end
+
+  # Docs Vehículos (Público, sin bloque de plugins)
   - name: vehiculos-docs-service
     url: http://vehiculos:3000/api/vehiculos/docs-json
     routes:
@@ -109,7 +161,9 @@ services:
           - /docs/vehiculos
         strip_path: true
 
-  # Usuarios corre DENTRO de Docker, usamos el nombre "gestion-usuarios"
+  # ==========================================
+  # SERVICIO USUARIOS (API Protegida)
+  # ==========================================
   - name: gestion-usuarios-service
     url: http://gestion-usuarios:3001
     routes:
@@ -117,9 +171,55 @@ services:
         paths:
           - /api/usuarios
         strip_path: true
+    plugins:
+      - name: pre-function
+        config:
+          access:
+            - |
+              local http = require "resty.http"
+              local cjson = require "cjson.safe"
+              local httpc = http.new()
 
+              local method = kong.request.get_method()
+              if method == "OPTIONS" then
+                return
+              end
+              local path = kong.request.get_path()
+              local auth_header = kong.request.get_header("Authorization")
+              if not auth_header then
+                return kong.response.exit(401, { message = "Falta el header Authorization" })
+              end
+              
+              local res, err = httpc:request_uri("http://gestion-usuarios:3001/auth/validate", {
+                method = "GET",
+                headers = {
+                  ["Authorization"] = auth_header,
+                  ["X-Original-Method"] = method,
+                  ["X-Original-Path"] = path,
+                },
+                timeout = 3000,
+              })
+
+              if not res then
+                kong.log.err("auth-validate error: ", err)
+                return kong.response.exit(502, { message = "No se pudo validar la identidad" })
+              end
+
+              if res.status ~= 200 then
+                return kong.response.exit(res.status, res.body)
+              end
+
+              local user = cjson.decode(res.body)
+              if user then
+                kong.service.request.set_header("X-User-Id", tostring(user.userId or ""))
+                kong.service.request.set_header("X-User-Username", tostring(user.username or ""))
+                kong.service.request.set_header("X-User-Roles", table.concat(user.roles or {}, ","))
+              end
+
+# Docs Usuarios (Público, sin bloque de plugins)
   - name: gestion-usuarios-docs-service
-    url: http://gestion-usuarios:3001/docs-json
+    # Aquí está la corrección:
+    url: http://gestion-usuarios:3001/api/usuarios/docs-json
     routes:
       - name: gestion-usuarios-docs-route
         paths:

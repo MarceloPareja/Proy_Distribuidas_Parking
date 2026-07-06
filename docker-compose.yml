@@ -22,6 +22,8 @@ services:
   db-usuarios:
     image: postgres:16-alpine
     container_name: db-usuarios
+    ports:
+      - "5434:5432"
     environment:
       POSTGRES_USER: usuarios
       POSTGRES_PASSWORD: usuarios
@@ -156,6 +158,7 @@ services:
       KONG_PROXY_ERROR_LOG: /dev/stderr
       KONG_ADMIN_ERROR_LOG: /dev/stderr
       KONG_ADMIN_LISTEN: 0.0.0.0:8001
+      KONG_UNTRUSTED_LUA_SANDBOX_REQUIRES: resty.http,cjson.safe
     ports:
       - "8000:8000"   # Proxy — único punto de entrada público
       - "8001:8001"   # Admin API
@@ -180,3 +183,4 @@ volumes:
   db-vehiculos-data:
   db-usuarios-data:
   db-zonas-data:
+  db-tickets-data:

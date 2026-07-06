@@ -1,3 +1,6 @@
+from decimal import Decimal
+from app.utils.enums import CategoriaZona
+from app.utils.enums import CategoriaVehiculo
 import uuid
 from datetime import datetime
 
@@ -42,6 +45,15 @@ class Ticket(Base):
     valor_recaudado: Mapped[float | None] = mapped_column(
         Numeric(10, 2), nullable=True
     )
+
+    # datos de tarifs aplicados (para auditoría / reporting)
+    categoria_vehiculo: Mapped[CategoriaVehiculo] = mapped_column(
+        SqlEnum(CategoriaVehiculo, name="categoria_vehiculo_enum"), nullable=False
+    )
+    categoria_zona: Mapped[CategoriaZona] = mapped_column(
+        SqlEnum(CategoriaZona, name="categoria_zona_enum"), nullable=False
+    )
+    tarifa_hora_aplicada: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
 
     def __repr__(self) -> str:
         return f"<Ticket {self.codigo_ticket} - {self.estado_ticket}>"

@@ -45,11 +45,11 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @Get('validate')
   @HttpCode(200)
-  validate(@Req() req) {
+  async validate(@Req() req) {
     const method = req.headers['x-original-method'];
     const path = req.headers['x-original-path'];
     
-    this.authService.validateRoles(path, method, req.user.roles);
+    await this.authService.validateRoles(path, method, req.user.roles);
     return {
       userId: req.user.userId,
       username: req.user.username,

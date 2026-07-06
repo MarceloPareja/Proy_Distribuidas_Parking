@@ -27,11 +27,14 @@ spring:
         order_inserts: true
         order_updates: true
 
-  server:
-    port: 8080
-    error:
-      include-message: always
-      include-binding-errors: always
+# OJO: 'server' debe estar al mismo nivel que 'spring' y 'springdoc'
+server:
+  port: 8080
+  # Añadimos la estrategia para que escuche a Kong
+  forward-headers-strategy: framework
+  error:
+    include-message: always
+    include-binding-errors: always
 
 springdoc:
   api-docs:
@@ -39,3 +42,8 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
   packages-to-scan: ec.edu.espe.zonas.controladores
+  # Añadimos explícitamente la URL pública de Kong
+  openapi:
+    servers:
+      - url: http://localhost:8000
+        description: Kong API Gateway
