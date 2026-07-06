@@ -1,3 +1,5 @@
+package ec.edu.espe.zonas.infrastructure.security;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;

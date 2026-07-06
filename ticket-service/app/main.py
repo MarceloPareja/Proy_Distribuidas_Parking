@@ -24,9 +24,10 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title=settings.APP_NAME,
+    title="API de Gestión de Tickets",
     version="1.0.0",
     lifespan=lifespan,
+    description="API para la gestión de tickets de estacionamiento.",
 )
 
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)
