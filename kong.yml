@@ -265,7 +265,7 @@ services:
 # Docs Usuarios (Público, sin bloque de plugins)
   - name: gestion-usuarios-docs-service
     # Aquí está la corrección:
-    url: http://gestion-usuarios:3001/docs-json
+    url: http://gestion-usuarios:3001/api/usuarios/docs-json
     routes:
       - name: gestion-usuarios-docs-route
         paths:
