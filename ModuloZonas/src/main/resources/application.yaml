@@ -27,11 +27,21 @@ spring:
         order_inserts: true
         order_updates: true
 
-  server:
-    port: 8080
-    error:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://gestion-usuarios:3001/auth/jwks
+
+server:
+  port: 8080
+  Serror:
       include-message: always
       include-binding-errors: always
+
+logging:
+  level:
+    org.springframework.security: TRACE
 
 springdoc:
   api-docs:

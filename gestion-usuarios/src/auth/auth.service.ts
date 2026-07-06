@@ -41,6 +41,7 @@ export class AuthService {
     const payload = {
       sub: user.id,
       username: user.username,
+      audience: ["zonas-service", "usuarios-service", "vehiculos-service", "tickets-service"],
       roles,
     };
 

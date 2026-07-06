@@ -19,10 +19,12 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 @RestController
 @RequestMapping("/api/v1/espacios")
 @RequiredArgsConstructor
 @Tag(name = "Espacios", description = "Operaciones relacionadas con los espacios de parqueo")
+@SecurityRequirement(name = "BearerAuth")
 public class EspacioControlador {
     private final EspacioServicio servicio;
 

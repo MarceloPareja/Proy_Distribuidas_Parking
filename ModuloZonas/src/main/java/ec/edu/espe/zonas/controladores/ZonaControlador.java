@@ -16,12 +16,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 
 @RestController
 @RequestMapping("/api/v1/zonas")
 @RequiredArgsConstructor //Instancia las variables que se instancien como final
 //Si no tiene uri en post mapping apunta a la ruta general del controlador
 @Tag(name = "Zonas", description = "Operaciones relacionadas con las zonas de parqueo")
+@SecurityRequirement(name = "BearerAuth")
 public class ZonaControlador {
     private final ZonaServicio servicio;
 

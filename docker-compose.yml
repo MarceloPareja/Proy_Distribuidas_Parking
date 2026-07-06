@@ -180,3 +180,4 @@ volumes:
   db-vehiculos-data:
   db-usuarios-data:
   db-zonas-data:
+  db-tickets-data:

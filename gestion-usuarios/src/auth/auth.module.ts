@@ -25,7 +25,11 @@ import { EndpointPermissionRepository } from './repositories/endpointPermissions
         return {
           privateKey,
           publicKey,
-          signOptions: { expiresIn: '1h', algorithm: 'RS256' },
+          signOptions: { 
+            expiresIn: '1h',
+             algorithm: 'RS256',
+             issuer: 'tickets-auth-service',
+              },
         };
       },
     }),
