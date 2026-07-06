@@ -271,6 +271,7 @@ services:
 
 # Docs Usuarios (Público — apunta al endpoint JSON real de NestJS Swagger)
   - name: gestion-usuarios-docs-service
+
     url: http://gestion-usuarios:3001/api/usuarios/docs-json
     routes:
       - name: gestion-usuarios-docs-route

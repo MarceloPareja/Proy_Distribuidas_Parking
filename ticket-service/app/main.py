@@ -27,10 +27,10 @@ async def lifespan(app: FastAPI):
 security_scheme = HTTPBearer()
 
 app = FastAPI(
-    title=settings.APP_NAME,
+    title="API de Gestión de Tickets",
     version="1.0.0",
     lifespan=lifespan,
-    dependencies=[Depends(security_scheme)]
+    description="API para la gestión de tickets de estacionamiento.",
 )
 
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)

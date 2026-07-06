@@ -155,6 +155,7 @@ services:
       ZONAS_URL: http://zonas:8080
       VEHICULOS_URL: http://vehiculos:3000
       USUARIOS_URL: http://gestion-usuarios:3001
+      PUBLIC_KEY_URL: ${PUBLIC_KEY_URL}
     depends_on:
       - db-tickets
 

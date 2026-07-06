@@ -20,7 +20,11 @@ from app.utils.exceptions import (
     VehiculoNoEncontradoException,
 )
 
-router = APIRouter(prefix="/tickets", tags=["Tickets"])
+from fastapi import FastAPI, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
+security = HTTPBearer()
+router = APIRouter(prefix="/tickets", tags=["Tickets"], dependencies=[Depends(security)])
 
 
 @router.post(
