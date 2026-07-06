@@ -2,6 +2,9 @@ import uuid
 
 from app.clients.base_client import BaseHttpClient
 from app.core.config import settings
+from app.utils.enums import CategoriaVehiculo
+from app.utils.exceptions import VehiculoNoEncontradoException
+from app.utils.tarifas import mapear_categoria_vehiculo
 
 
 class VehiculosClient(BaseHttpClient):
@@ -22,3 +25,11 @@ class VehiculosClient(BaseHttpClient):
             return None
         response.raise_for_status()
         return response.json()
+
+    async def obtener_categoria_vehiculo(self, id_vehiculo: uuid.UUID) -> CategoriaVehiculo:
+        """Trae el vehículo y mapea su campo `tipo` (Auto/Camioneta/Motocicleta,
+        la columna discriminadora STI) a CategoriaVehiculo (MOTO vs AUTO_CAMIONETA)."""
+        vehiculo = await self.obtener_vehiculo(id_vehiculo)
+        if vehiculo is None:
+            raise VehiculoNoEncontradoException(id_vehiculo)
+        return mapear_categoria_vehiculo(vehiculo["tipo"])

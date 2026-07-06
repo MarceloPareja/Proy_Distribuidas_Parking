@@ -1,3 +1,4 @@
+from functools import lru_cache
 import uuid
 from typing import Annotated
 
@@ -36,11 +37,11 @@ def get_ticket_repository(
 ) -> TicketRepository:
     return TicketRepository(db)
 
-
+@lru_cache
 def get_zonas_client() -> ZonasClient:
     return ZonasClient()
 
-
+@lru_cache
 def get_vehiculos_client() -> VehiculosClient:
     return VehiculosClient()
 

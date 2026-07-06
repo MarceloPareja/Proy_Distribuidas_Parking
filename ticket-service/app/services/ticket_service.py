@@ -1,3 +1,4 @@
+from app.api.v1.endpoints import tickets
 import uuid
 from datetime import datetime, timezone
 
@@ -6,6 +7,7 @@ from app.models.ticket import Ticket
 from app.repositories.ticket_repository import TicketRepository
 from app.schemas.ticket import TicketAnular, TicketCreate, TicketRegistrarSalida
 from app.utils.enums import EstadoTicket
+from decimal import Decimal
 from app.utils.exceptions import (
     EspacioNoDisponibleException,
     EspacioOcupadoException,
@@ -30,22 +32,23 @@ class TicketService:
         self, data: TicketCreate, id_empleado: uuid.UUID
     ) -> Ticket:
         # 1. Validar que el espacio exista y esté disponible (llamada a ModuloZonas)
-        disponible = await self.zonas_client.verificar_espacio_disponible(
-            data.id_espacio
-        )
-        if not disponible:
+        espacio = await self.zonas_client.obtener_espacio(data.id_espacio)
+        if espacio is None or espacio.get("estado") != "DISPONIBLE":
             raise EspacioNoDisponibleException(
                 f"El espacio {data.id_espacio} no está disponible"
             )
 
-        # 2. Validar que el vehículo exista (llamada a Servicio de Vehículos)
-        vehiculo_existe = await self.vehiculos_client.verificar_vehiculo(
+        # 1b. Categoría de zona (camino B: idZona plano -> buscar en /zonas/)
+        categoria_zona = await self.zonas_client.obtener_categoria_zona(
+            espacio["idZona"]
+        )
+
+        # 2. Validar que el vehículo exista y sacar su categoría
+        #    (obtener_categoria_vehiculo ya lanza VehiculoNoEncontradoException
+        #    si no existe, así que no hace falta verificar_vehiculo aparte)
+        categoria_vehiculo = await self.vehiculos_client.obtener_categoria_vehiculo(
             data.id_vehiculo
         )
-        if not vehiculo_existe:
-            raise VehiculoNoEncontradoException(
-                f"El vehículo {data.id_vehiculo} no existe"
-            )
 
         # 3. Regla de negocio local: no puede haber dos tickets activos
         #    para el mismo espacio
@@ -57,6 +60,8 @@ class TicketService:
                 f"El espacio {data.id_espacio} ya tiene un ticket activo"
             )
 
+        tarifa_hora = settings.TARIFAS[(categoria_vehiculo, categoria_zona)]
+
         nuevo_ticket = Ticket(
             id_espacio=data.id_espacio,
             id_usuario=data.id_usuario,
@@ -64,6 +69,9 @@ class TicketService:
             id_empleado=id_empleado,
             codigo_ticket=self._generar_codigo_ticket(),
             estado_ticket=EstadoTicket.ACTIVO,
+            categoria_vehiculo=categoria_vehiculo,
+            categoria_zona=categoria_zona,
+            tarifa_hora_aplicada=tarifa_hora,
         )
         return await self.ticket_repository.create(nuevo_ticket)
 
@@ -82,7 +90,9 @@ class TicketService:
             timezone.utc
         )
         ticket.valor_recaudado = self._calcular_valor_recaudado(
-            ticket.fecha_hora_ingreso, ticket.fecha_hora_salida
+            ticket.fecha_hora_ingreso,
+            ticket.fecha_hora_salida,
+            ticket.tarifa_hora_aplicada,
         )
         ticket.estado_ticket = EstadoTicket.PAGADO
 
@@ -123,8 +133,9 @@ class TicketService:
 
     @staticmethod
     def _calcular_valor_recaudado(
-        ingreso: datetime, salida: datetime
-    ) -> float:
-        horas = (salida - ingreso).total_seconds() / 3600
-        horas = max(horas, settings.TARIFA_HORA_MINIMA)  # cobro mínimo, ej. 1 hora
-        return round(horas * settings.TARIFA_ESPACIO, 2)
+        ingreso: datetime, salida: datetime, tarifa_hora: Decimal
+    ) -> Decimal:
+        horas = Decimal(str((salida - ingreso).total_seconds() / 3600))
+        horas_minimas = Decimal(str(settings.HORAS_MINIMAS_COBRO))
+        horas = max(horas, horas_minimas)
+        return (horas * tarifa_hora).quantize(Decimal("0.01"))

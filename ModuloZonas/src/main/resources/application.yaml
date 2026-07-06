@@ -49,3 +49,8 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
   packages-to-scan: ec.edu.espe.zonas.controladores
+  # Añadimos explícitamente la URL pública de Kong
+  openapi:
+    servers:
+      - url: http://localhost:8000
+        description: Kong API Gateway

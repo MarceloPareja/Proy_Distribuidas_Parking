@@ -3,7 +3,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.utils.enums import EstadoTicket
+from app.utils.enums import CategoriaVehiculo, CategoriaZona, EstadoTicket
 
 
 class TicketBase(BaseModel):
@@ -39,6 +39,9 @@ class TicketResponse(TicketBase):
     fecha_hora_salida: datetime | None
     estado_ticket: EstadoTicket
     valor_recaudado: float | None
+    categoria_vehiculo: CategoriaVehiculo
+    categoria_zona: CategoriaZona
+    tarifa_hora_aplicada: float
 
 
 class TicketListResponse(BaseModel):

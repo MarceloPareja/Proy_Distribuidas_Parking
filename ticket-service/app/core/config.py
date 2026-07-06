@@ -2,6 +2,8 @@ from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.utils.enums import CategoriaVehiculo, CategoriaZona
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -29,9 +31,21 @@ class Settings(BaseSettings):
             f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
         )
 
-    # ---------- Reglas de negocio ----------
-    TARIFA_ESPACIO: float  # valor por hora
-    TARIFA_HORA_MINIMA: float = 1.0  # cobro mínimo en horas
+    # ---------- Reglas de negocio: tarifas ----------
+    TARIFA_MOTO_ESTANDAR: float = 0.75
+    TARIFA_MOTO_VIP: float = 1.25
+    TARIFA_AUTO_CAMIONETA_ESTANDAR: float = 1.25
+    TARIFA_AUTO_CAMIONETA_VIP: float = 2.00
+    HORAS_MINIMAS_COBRO: float = 1.0  # cobro mínimo en horas, se aplica sobre la tarifa que corresponda
+
+    @property
+    def TARIFAS(self) -> dict:
+        return {
+            (CategoriaVehiculo.MOTO, CategoriaZona.ESTANDAR): self.TARIFA_MOTO_ESTANDAR,
+            (CategoriaVehiculo.MOTO, CategoriaZona.VIP): self.TARIFA_MOTO_VIP,
+            (CategoriaVehiculo.AUTO_CAMIONETA, CategoriaZona.ESTANDAR): self.TARIFA_AUTO_CAMIONETA_ESTANDAR,
+            (CategoriaVehiculo.AUTO_CAMIONETA, CategoriaZona.VIP): self.TARIFA_AUTO_CAMIONETA_VIP,
+        }
 
     # ---------- URLs de otros microservicios ----------
     ZONAS_URL: str
