@@ -68,7 +68,10 @@ class TicketService:
             categoria_zona=categoria_zona,
             tarifa_hora_aplicada=tarifa_hora,
         )
-        return await self.ticket_repository.create(nuevo_ticket)
+        ticket_creado = await self.ticket_repository.create(nuevo_ticket)
+        # Sincronizar estado físico en Zonas (Bug 1 Fix)
+        await self.zonas_client.actualizar_estado_espacio(data.id_espacio, "OCUPADO", self.token)
+        return ticket_creado
 
     async def registrar_salida(
         self, id_ticket: uuid.UUID, data: TicketRegistrarSalida
@@ -91,7 +94,10 @@ class TicketService:
         )
         ticket.estado_ticket = EstadoTicket.PAGADO
 
-        return await self.ticket_repository.update(ticket)
+        ticket_actualizado = await self.ticket_repository.update(ticket)
+        # Liberar espacio en Zonas
+        await self.zonas_client.actualizar_estado_espacio(ticket.id_espacio, "DISPONIBLE", self.token)
+        return ticket_actualizado
 
     async def anular_ticket(
         self, id_ticket: uuid.UUID, data: TicketAnular
@@ -105,7 +111,10 @@ class TicketService:
             )
 
         ticket.estado_ticket = EstadoTicket.ANULADO
-        return await self.ticket_repository.update(ticket)
+        ticket_actualizado = await self.ticket_repository.update(ticket)
+        # Liberar espacio en Zonas
+        await self.zonas_client.actualizar_estado_espacio(ticket.id_espacio, "DISPONIBLE", self.token)
+        return ticket_actualizado
 
     async def get_ticket(self, id_ticket: uuid.UUID) -> Ticket:
         return await self._get_ticket_o_falla(id_ticket)

@@ -39,6 +39,17 @@ public class EspacioControlador {
         return ResponseEntity.ok(servicio.obtenerEspacios());//200 si es exitoso, 500 si falla
     }
 
+    @Operation(summary = "Obtener espacio por ID", description = "Retorna un espacio específico por su ID")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Operación exitosa"),
+            @ApiResponse(responseCode = "404", description = "Espacio no encontrado")
+    })
+    @GetMapping("/{idEspacio}")
+    public ResponseEntity<EspacioResponseDTO> obtenerEspacioPorId(@PathVariable UUID idEspacio)
+    {
+        return ResponseEntity.ok(servicio.obtenerEspacioPorId(idEspacio));
+    }
+
     @Operation(summary = "Crear nuevo espacio", description = "Crea un nuevo espacio de parqueo")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Espacio creado exitosamente"),

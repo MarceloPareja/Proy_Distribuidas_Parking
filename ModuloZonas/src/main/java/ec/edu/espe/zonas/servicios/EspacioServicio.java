@@ -11,6 +11,8 @@ public interface EspacioServicio {
 
     List<EspacioResponseDTO> obtenerEspacios();
 
+    EspacioResponseDTO obtenerEspacioPorId(UUID idEspacio);
+
     EspacioResponseDTO crearEspacio(EspacioRequestDTO request);
 
     EspacioResponseDTO actualizarEspacio(UUID idEspacio, EspacioRequestDTO request);

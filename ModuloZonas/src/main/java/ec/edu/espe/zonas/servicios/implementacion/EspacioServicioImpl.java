@@ -37,6 +37,15 @@ public class EspacioServicioImpl implements EspacioServicio {
     }
 
     @Override
+    public EspacioResponseDTO obtenerEspacioPorId(UUID idEspacio) {
+        Espacio espacio = repositorioEspacio.findById(idEspacio).orElse(null);
+        if (espacio == null || !espacio.isActivo()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Espacio no encontrado");
+        }
+        return mapper.toEspacioResponseDto(espacio);
+    }
+
+    @Override
     public EspacioResponseDTO crearEspacio(EspacioRequestDTO request) {
         request.setDescripcion(sanitizador.escaparHtml(sanitizador.limpiarTexto(request.getDescripcion())));
 

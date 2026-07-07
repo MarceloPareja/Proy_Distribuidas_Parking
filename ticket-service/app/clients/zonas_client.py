@@ -16,18 +16,27 @@ class ZonasClient(BaseHttpClient):
         self._ZONAS_CACHE_TTL = timedelta(minutes=5)
 
     async def obtener_espacios(self, token: str | None = None) -> list[dict]:
-        """ModuloZonas no expone GET /api/v1/espacios/{id} (da 405 —
-        esa ruta solo existe para PUT/DELETE/POST). Traemos todos y
-        filtramos en memoria, igual que con las zonas (camino B)."""
         response = await self.get("/api/v1/espacios/", token)
         response.raise_for_status()
         return response.json()
 
     async def obtener_espacio(self, id_espacio: uuid.UUID, token: str | None = None) -> dict | None:
-        espacios = await self.obtener_espacios(token)
-        return next(
-            (e for e in espacios if e["id"] == str(id_espacio)), None
-        )
+        try:
+            response = await self.get(f"/api/v1/espacios/{id_espacio}", token)
+            if response.status_code == 404:
+                return None
+            response.raise_for_status()
+            return response.json()
+        except Exception:
+            return None
+
+    async def actualizar_estado_espacio(self, id_espacio: uuid.UUID, estado: str, token: str | None = None) -> None:
+        # Envia un string plano ("OCUPADO" o "DISPONIBLE") que Spring Boot mapea al enum EstadoEspacio
+        response = await self.post(f"/api/v1/espacios/{id_espacio}", json_data=estado, token=token)
+        if response.status_code not in (200, 201, 204):
+            # No lanzamos excepción estricta para evitar rollback del ticket si Zonas falla levemente
+            # pero en un sistema real usaríamos sagas o outbox pattern
+            pass
 
     async def verificar_espacio_disponible(self, id_espacio: uuid.UUID, token: str | None = None) -> bool:
         espacio = await self.obtener_espacio(id_espacio, token)
