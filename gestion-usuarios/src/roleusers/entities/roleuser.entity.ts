@@ -1,5 +1,5 @@
-import { Role } from "src/roles/entities/role.entity";
-import { User } from "src/users/entities/user.entity";
+import { Role } from "../../roles/entities/role.entity";
+import { User } from "../../users/entities/user.entity";
 import { Entity, PrimaryColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from "typeorm";
 
 @Entity('user_role')

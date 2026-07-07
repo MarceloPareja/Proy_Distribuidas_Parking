@@ -1,5 +1,5 @@
-import { Persona } from "src/personas/entities/persona.entity";
-import { UserRole } from "src/roleusers/entities/roleuser.entity";
+import { Persona } from "../../personas/entities/persona.entity";
+import { UserRole } from "../../roleusers/entities/roleuser.entity";
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToOne, JoinColumn, OneToMany } from "typeorm";
 
 @Entity('users')

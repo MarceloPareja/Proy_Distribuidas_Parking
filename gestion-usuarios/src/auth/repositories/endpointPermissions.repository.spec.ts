@@ -6,7 +6,7 @@ describe('EndpointPermissionRepository', () => {
     const repository = new EndpointPermissionRepository();
 
     const result = await repository.find({
-      where: { path: '/auth/login', method: 'POST' },
+      where: { path: '/api/usuarios/auth/login', method: 'POST' },
     });
 
     expect(result).toBeDefined();

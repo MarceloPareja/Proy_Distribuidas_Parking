@@ -1,4 +1,4 @@
-import { UserRole } from "src/roleusers/entities/roleuser.entity";
+import { UserRole } from "../../roleusers/entities/roleuser.entity";
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from "typeorm";
 import { RoleName } from "../enums/role-name.enum";
 
