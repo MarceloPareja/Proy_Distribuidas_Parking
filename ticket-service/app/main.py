@@ -62,7 +62,7 @@ async def espacio_ocupado_handler(request: Request, exc: EspacioOcupadoException
 
 @app.exception_handler(EstadoInvalidoException)
 async def estado_invalido_handler(request: Request, exc: EstadoInvalidoException):
-    return JSONResponse(status_code=409, content={"detail": str(exc)})
+    return JSONResponse(status_code=400, content={"detail": str(exc)})
 
 
 @app.exception_handler(ServicioExternoException)

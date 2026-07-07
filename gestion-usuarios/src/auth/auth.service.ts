@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { ConfigService } from '@nestjs/config';
@@ -45,9 +45,28 @@ export class AuthService {
       roles,
     };
 
+    const access_token = this.jwtService.sign(payload, { keyid: 'main-key-2026' });
+    const refresh_token = this.jwtService.sign(payload, { keyid: 'main-key-2026', expiresIn: '30d' });
+
     return {
-      access_token: this.jwtService.sign(payload,{keyid: 'main-key-2026'}),
+      access_token,
+      refresh_token,
     };
+  }
+
+  async refreshTokens(refreshToken: string) {
+    try {
+      const decoded = this.jwtService.verify(refreshToken);
+      const user = await this.usersService.findOneByUsername(decoded.username);
+      
+      if (!user || !user.active) {
+        throw new UnauthorizedException('Usuario inactivo o no encontrado');
+      }
+
+      return this.login(user);
+    } catch (e) {
+      throw new UnauthorizedException('Refresh token inválido o expirado');
+    }
   }
 
   async validateRoles(endpoint: string, method: string, userRoles: string[]): Promise<boolean> {
@@ -56,10 +75,15 @@ export class AuthService {
     });
 
     if (!endpointPermission) {
-      throw new UnauthorizedException('No se encontraron permisos para este endpoint y método');
+      throw new ForbiddenException('No se encontraron permisos para este endpoint y método');
     }
 
-    return endpointPermission.allowedRoles.some((role: string) => userRoles.includes(role));
+    const hasRole = endpointPermission.allowedRoles.some((role: string) => userRoles.includes(role));
+    if (!hasRole) {
+      throw new ForbiddenException(`El usuario no tiene el rol necesario. Roles requeridos: ${endpointPermission.allowedRoles.join(', ')}`);
+    }
+    
+    return true;
   }
 
   async returnPublicKey() {

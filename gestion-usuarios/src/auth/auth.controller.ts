@@ -42,6 +42,20 @@ export class AuthController {
     return this.authService.login(user);
   }
 
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Refrescar access_token usando el refresh_token' })
+  @ApiResponse({
+    status: 200,
+    description: 'Retorna nuevo access_token y refresh_token.',
+  })
+  async refresh(@Body('refresh_token') refreshToken: string) {
+    if (!refreshToken) {
+      throw new ForbiddenException('Se requiere un refresh_token');
+    }
+    return this.authService.refreshTokens(refreshToken);
+  }
+
   @UseGuards(JwtAuthGuard)
   @Get('validate')
   @HttpCode(200)

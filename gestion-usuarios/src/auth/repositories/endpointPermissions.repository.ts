@@ -3,15 +3,16 @@ import { endpointPermission } from '../entities/endpointPermission.entity';
 
 export class EndpointPermissionRepository {
   private readonly permissions: endpointPermission[] = [
-    // Autenticación y registro
-    { path: '/auth/login', method: 'POST', allowedRoles: [RoleName.CLIENTE] },
-    { path: '/personas', method: 'POST', allowedRoles: [RoleName.CLIENTE] },
+    // Autenticación y registro (Aunque Kong las omita, las definimos con su path original)
+    { path: '/api/usuarios/auth/login', method: 'POST', allowedRoles: [RoleName.CLIENTE, RoleName.ADMIN, RoleName.ROOT, RoleName.RECAUDADOR] },
+    { path: '/api/usuarios/auth/refresh', method: 'POST', allowedRoles: [RoleName.CLIENTE, RoleName.ADMIN, RoleName.ROOT, RoleName.RECAUDADOR] },
+    { path: '/api/usuarios/personas', method: 'POST', allowedRoles: [RoleName.CLIENTE, RoleName.ADMIN, RoleName.ROOT, RoleName.RECAUDADOR] },
 
     // Zonas y espacios
-    { path: '/api/v1/zonas/', method: 'GET', allowedRoles: [RoleName.CLIENTE, RoleName.ADMIN] },
+    { path: '/api/v1/zonas', method: 'GET', allowedRoles: [RoleName.CLIENTE, RoleName.ADMIN] },
     { path: '/api/v1/zonas/desocupadas', method: 'GET', allowedRoles: [RoleName.ADMIN] },
     { path: '/api/v1/zonas/tipo/:tipo', method: 'GET', allowedRoles: [RoleName.ADMIN] },
-    { path: '/api/v1/zonas/', method: 'POST', allowedRoles: [RoleName.ADMIN] },
+    { path: '/api/v1/zonas', method: 'POST', allowedRoles: [RoleName.ADMIN] },
     { path: '/api/v1/zonas/:idZona', method: 'PUT', allowedRoles: [RoleName.ADMIN] },
     { path: '/api/v1/zonas/:idZona', method: 'PATCH', allowedRoles: [RoleName.ADMIN] },
 

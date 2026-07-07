@@ -56,15 +56,16 @@ services:
               local path = kong.request.get_path()
 
               local public_paths = {
-                "^/api/usuarios/auth/login",
-                "^/api/usuarios/auth/jwks",
-                "^/api/usuarios/personas",
-                "^/api/gateway/vehiculos/",
-                "^/api/gateway/ingresos",
-                "^/api/gateway/salidas"
+                { path = "^/api/usuarios/auth/login", method = "POST" },
+                { path = "^/api/usuarios/auth/refresh", method = "POST" },
+                { path = "^/api/usuarios/auth/jwks", method = "GET" },
+                { path = "^/api/usuarios/personas/?$", method = "POST" },
+                { path = "^/api/gateway/vehiculos/", method = "GET" },
+                { path = "^/api/gateway/ingresos", method = "POST" },
+                { path = "^/api/gateway/salidas", method = "POST" }
               }
               for _, p in ipairs(public_paths) do
-                if string.match(path, p) then
+                if string.match(path, p.path) and method == p.method then
                   return
                 end
               end
@@ -146,15 +147,16 @@ services:
               local path = kong.request.get_path()
 
               local public_paths = {
-                "^/api/usuarios/auth/login",
-                "^/api/usuarios/auth/jwks",
-                "^/api/usuarios/personas",
-                "^/api/gateway/vehiculos/",
-                "^/api/gateway/ingresos",
-                "^/api/gateway/salidas"
+                { path = "^/api/usuarios/auth/login", method = "POST" },
+                { path = "^/api/usuarios/auth/refresh", method = "POST" },
+                { path = "^/api/usuarios/auth/jwks", method = "GET" },
+                { path = "^/api/usuarios/personas/?$", method = "POST" },
+                { path = "^/api/gateway/vehiculos/", method = "GET" },
+                { path = "^/api/gateway/ingresos", method = "POST" },
+                { path = "^/api/gateway/salidas", method = "POST" }
               }
               for _, p in ipairs(public_paths) do
-                if string.match(path, p) then
+                if string.match(path, p.path) and method == p.method then
                   return
                 end
               end
@@ -225,15 +227,16 @@ services:
               local path = kong.request.get_path()
 
               local public_paths = {
-                "^/api/usuarios/auth/login",
-                "^/api/usuarios/auth/jwks",
-                "^/api/usuarios/personas",
-                "^/api/gateway/vehiculos/",
-                "^/api/gateway/ingresos",
-                "^/api/gateway/salidas"
+                { path = "^/api/usuarios/auth/login", method = "POST" },
+                { path = "^/api/usuarios/auth/refresh", method = "POST" },
+                { path = "^/api/usuarios/auth/jwks", method = "GET" },
+                { path = "^/api/usuarios/personas/?$", method = "POST" },
+                { path = "^/api/gateway/vehiculos/", method = "GET" },
+                { path = "^/api/gateway/ingresos", method = "POST" },
+                { path = "^/api/gateway/salidas", method = "POST" }
               }
               for _, p in ipairs(public_paths) do
-                if string.match(path, p) then
+                if string.match(path, p.path) and method == p.method then
                   return
                 end
               end
@@ -304,15 +307,16 @@ services:
               local path = kong.request.get_path()
 
               local public_paths = {
-                "^/api/usuarios/auth/login",
-                "^/api/usuarios/auth/jwks",
-                "^/api/usuarios/personas",
-                "^/api/gateway/vehiculos/",
-                "^/api/gateway/ingresos",
-                "^/api/gateway/salidas"
+                { path = "^/api/usuarios/auth/login", method = "POST" },
+                { path = "^/api/usuarios/auth/refresh", method = "POST" },
+                { path = "^/api/usuarios/auth/jwks", method = "GET" },
+                { path = "^/api/usuarios/personas/?$", method = "POST" },
+                { path = "^/api/gateway/vehiculos/", method = "GET" },
+                { path = "^/api/gateway/ingresos", method = "POST" },
+                { path = "^/api/gateway/salidas", method = "POST" }
               }
               for _, p in ipairs(public_paths) do
-                if string.match(path, p) then
+                if string.match(path, p.path) and method == p.method then
                   return
                 end
               end
@@ -386,15 +390,16 @@ services:
               local path = kong.request.get_path()
 
               local public_paths = {
-                "^/api/usuarios/auth/login",
-                "^/api/usuarios/auth/jwks",
-                "^/api/usuarios/personas",
-                "^/api/gateway/vehiculos/",
-                "^/api/gateway/ingresos",
-                "^/api/gateway/salidas"
+                { path = "^/api/usuarios/auth/login", method = "POST" },
+                { path = "^/api/usuarios/auth/refresh", method = "POST" },
+                { path = "^/api/usuarios/auth/jwks", method = "GET" },
+                { path = "^/api/usuarios/personas/?$", method = "POST" },
+                { path = "^/api/gateway/vehiculos/", method = "GET" },
+                { path = "^/api/gateway/ingresos", method = "POST" },
+                { path = "^/api/gateway/salidas", method = "POST" }
               }
               for _, p in ipairs(public_paths) do
-                if string.match(path, p) then
+                if string.match(path, p.path) and method == p.method then
                   return
                 end
               end
