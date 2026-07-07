@@ -9,9 +9,9 @@ import { Repository } from 'typeorm';
 import { UserRole } from './entities/roleuser.entity';
 import { CreateRoleuserDto } from './dto/create-roleuser.dto';
 import { UpdateRoleuserDto } from './dto/update-roleuser.dto';
-import { UsersService } from 'src/users/users.service';
-import { RolesService } from 'src/roles/roles.service';
-import { RoleName } from 'src/roles/enums/role-name.enum';
+import { UsersService } from '../../users/users.service';
+import { RolesService } from '../../roles/roles.service';
+import { RoleName } from '../../roles/enums/role-name.enum';
 
 @Injectable()
 export class RoleusersService {
