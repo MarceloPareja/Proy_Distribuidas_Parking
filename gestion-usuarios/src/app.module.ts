@@ -12,6 +12,8 @@ import { Persona } from './personas/entities/persona.entity';
 import { User } from './users/entities/user.entity';
 import { Role } from './roles/entities/role.entity';
 import { UserRole } from './roleusers/entities/roleuser.entity';
+import { Permission } from './roles/entities/permission.entity';
+import { RolePermission } from './roles/entities/role-permission.entity';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AuthModule } from './auth/auth.module';
 import { SeederService } from './utils/seeder.service';
@@ -30,7 +32,7 @@ import { SeederService } from './utils/seeder.service';
         username: configService.get('DB_USUARIO'),
         password: configService.get('DB_CONTRASENA'),
         database: configService.get('DB_NOMBRE'),
-        entities:[Persona, User, Role, UserRole],
+        entities:[Persona, User, Role, UserRole, Permission, RolePermission],
         synchronize: true,
         logging: true,
       }),

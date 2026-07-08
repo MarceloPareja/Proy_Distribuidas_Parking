@@ -1,6 +1,6 @@
 import { UserRole } from "../../roleusers/entities/roleuser.entity";
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from "typeorm";
-import { RoleName } from "../enums/role-name.enum";
+import { RolePermission } from "./role-permission.entity";
 
 @Entity('role')
 export class Role {
@@ -17,16 +17,17 @@ export class Role {
   description!: string;
  
   @Column({
-    type: 'enum',
-    enum: RoleName,
+    type: 'varchar',
     unique: true,
   })
-  name!: RoleName;
+  name!: string;
  
   @UpdateDateColumn()
   updated_at!: Date;
  
   @OneToMany(() => UserRole, (userRole) => userRole.role)
   userRoles!: UserRole[];
+
+  @OneToMany(() => RolePermission, (rolePermission) => rolePermission.role)
+  rolePermissions!: RolePermission[];
 }
- 

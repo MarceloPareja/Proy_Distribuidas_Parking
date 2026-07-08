@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 import java.util.UUID;
@@ -32,6 +33,7 @@ public class ZonaControlador {
             @ApiResponse(responseCode = "200", description = "Lista de zonas obtenida exitosamente")
     })
     @GetMapping("/")
+    @PreAuthorize("hasAuthority('ZONAS_READ')")
     public ResponseEntity<List<ZonaResponseDTO>> getZonas()
     {
         return ResponseEntity.ok(servicio.listarZonas());//200 si es exitoso, 500 si falla
@@ -42,6 +44,7 @@ public class ZonaControlador {
             @ApiResponse(responseCode = "200", description = "Lista de zonas obtenida exitosamente")
     })
     @GetMapping("/desocupadas")
+    @PreAuthorize("hasAuthority('ZONAS_READ')")
     public ResponseEntity<List<ZonaResponseDTO>> getZonasDesocupadas() {
         return ResponseEntity.ok(servicio.listarZonasDesocupadas());
     }
@@ -52,6 +55,7 @@ public class ZonaControlador {
             @ApiResponse(responseCode = "400", description = "Tipo de zona inválido")
     })
     @GetMapping("/tipo/{tipo}")
+    @PreAuthorize("hasAuthority('ZONAS_READ')")
     public ResponseEntity<List<ZonaResponseDTO>> getZonasPorTipo(@PathVariable TipoZona tipo) {
         return ResponseEntity.ok(servicio.listarZonasPorTipo(tipo));
     }
@@ -62,6 +66,7 @@ public class ZonaControlador {
             @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos")
     })
     @PostMapping("/")
+    @PreAuthorize("hasAuthority('ZONAS_CREATE')")
     public ResponseEntity<ZonaResponseDTO> crearZona(@Valid @RequestBody ZonaRequestDTO request){
         //ZonaResponseDTO res = servicio.crearZona(request);
         // return new ResponseEntity<>(res, HttpStatus.CREATED);
@@ -75,6 +80,7 @@ public class ZonaControlador {
             @ApiResponse(responseCode = "404", description = "Zona no encontrada")
     })
     @PutMapping("/{idZona}") //Los params se extraen con PathVariable
+    @PreAuthorize("hasAuthority('ZONAS_UPDATE')")
     public ResponseEntity<ZonaResponseDTO> actualizarZona(@PathVariable UUID idZona, @Valid @RequestBody ZonaRequestDTO request){
         //ZonaResponseDTO res = servicio.crearZona(request);
         // return new ResponseEntity<>(res, HttpStatus.CREATED);
@@ -87,6 +93,7 @@ public class ZonaControlador {
             @ApiResponse(responseCode = "404", description = "Zona no encontrada")
     })
     @PatchMapping("/{idZona}")
+    @PreAuthorize("hasAuthority('ZONAS_UPDATE')")
     public ResponseEntity<Void> activarDesactivarZona(@PathVariable UUID idZona)
     {
         servicio.activarDesactivar(idZona);

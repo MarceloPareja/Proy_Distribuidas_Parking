@@ -3,7 +3,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBearerAuth, ApiUnautho
 import { RolesService } from './roles.service';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
-import { RoleName } from './enums/role-name.enum';
+
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @ApiTags('Roles')
@@ -14,7 +14,7 @@ export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Crear rol', description: 'Registra un nuevo rol en el sistema. Solo acepta valores del enum RoleName.' })
+  @ApiOperation({ summary: 'Crear rol', description: 'Registra un nuevo rol en el sistema.' })
   @ApiResponse({ status: 201, description: 'Rol creado exitosamente' })
   @ApiResponse({ status: 400, description: 'Datos de entrada inválidos o rol no pertenece al enum' })
   @ApiResponse({ status: 409, description: 'Ya existe un rol con ese nombre' })
@@ -32,8 +32,8 @@ export class RolesController {
   }
 
   @Get('available')
-  @ApiOperation({ summary: 'Listar roles disponibles del enum', description: 'Devuelve los valores válidos del enum RoleName' })
-  @ApiResponse({ status: 200, description: 'Lista de roles disponibles del enum' })
+  @ApiOperation({ summary: 'Listar roles disponibles', description: 'Devuelve los nombres de todos los roles' })
+  @ApiResponse({ status: 200, description: 'Lista de nombres de roles disponibles' })
   @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
   getAvailableRoles() {
     return this.rolesService.getAvailableRoles();
@@ -50,12 +50,12 @@ export class RolesController {
   }
 
   @Get('/name/:name')
-  @ApiOperation({ summary: 'Obtener rol por nombre', description: 'Busca un rol por su nombre (valor del enum)' })
-  @ApiParam({ name: 'name', description: 'Nombre del rol (enum)', example: 'ADMIN', enum: RoleName })
+  @ApiOperation({ summary: 'Obtener rol por nombre', description: 'Busca un rol por su nombre' })
+  @ApiParam({ name: 'name', description: 'Nombre del rol', example: 'ADMIN' })
   @ApiResponse({ status: 200, description: 'Rol encontrado' })
   @ApiResponse({ status: 404, description: 'Rol no encontrado' })
   @ApiUnauthorizedResponse({ description: 'No autorizado. Token JWT inválido o ausente' })
-  findByName(@Param('name') name: RoleName){
+  findByName(@Param('name') name: string){
     return this.rolesService.findByName(name);
   }
 

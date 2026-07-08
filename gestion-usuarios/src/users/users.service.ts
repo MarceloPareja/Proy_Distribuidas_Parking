@@ -131,7 +131,7 @@ export class UsersService {
   async findOneByUsername(username: string): Promise<User | null> {
     return this.userRepository.findOne({
       where: { username },
-      relations: { userRoles: { role: true } },
+      relations: { userRoles: { role: { rolePermissions: { permission: true } } } },
     });
   }
 

@@ -27,11 +27,13 @@ import { AsignacionesService } from './asignaciones.service';
 import { CreateAsignacionDto } from './dto/create-asignacion.dto';
 import { UpdateAsignacionDto } from './dto/update-asignacion.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
+import { RequirePermissions } from '../auth/decorators/require-permissions.decorator';
 import { AsignacionVehiculo } from './entities/asignacion-vehiculo.entity';
 
 @ApiTags('Asignaciones')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('asignaciones')
 export class AsignacionesController {
   constructor(private readonly asignacionesService: AsignacionesService) {}
@@ -41,6 +43,7 @@ export class AsignacionesController {
   // ──────────────────────────────────────────────────────────────────────
 
   @Post()
+  @RequirePermissions('ASIGNACIONES_CREATE')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Crear asignación de vehículo a propietario',
@@ -69,6 +72,7 @@ export class AsignacionesController {
   // ──────────────────────────────────────────────────────────────────────
 
   @Get('propietario/:userId')
+  @RequirePermissions('ASIGNACIONES_READ')
   @ApiOperation({
     summary: 'Consultar flota de vehículos de un propietario (RF3)',
     description:
@@ -98,6 +102,7 @@ export class AsignacionesController {
   // ──────────────────────────────────────────────────────────────────────
 
   @Get()
+  @RequirePermissions('ASIGNACIONES_READ')
   @ApiOperation({
     summary: 'Listar todas las asignaciones',
     description: 'Retorna todas las asignaciones (activas e inactivas).',
@@ -112,6 +117,7 @@ export class AsignacionesController {
   }
 
   @Get(':userId/:vehicleId')
+  @RequirePermissions('ASIGNACIONES_READ')
   @ApiOperation({ summary: 'Consultar una asignación específica por clave compuesta' })
   @ApiParam({
     name: 'userId',
@@ -141,6 +147,7 @@ export class AsignacionesController {
   // ──────────────────────────────────────────────────────────────────────
 
   @Patch(':userId/:vehicleId')
+  @RequirePermissions('ASIGNACIONES_UPDATE')
   @ApiOperation({
     summary: 'Modificar una asignación',
     description:
@@ -164,6 +171,7 @@ export class AsignacionesController {
   }
 
   @Delete(':userId/:vehicleId')
+  @RequirePermissions('ASIGNACIONES_DELETE')
   @ApiOperation({
     summary: 'Desactivar una asignación (baja lógica)',
     description:

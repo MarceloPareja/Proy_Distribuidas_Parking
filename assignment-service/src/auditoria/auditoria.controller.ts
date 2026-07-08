@@ -16,15 +16,18 @@ import {
 import { AuditoriaService } from './auditoria.service';
 import { AuditoriaAsignacion } from './entities/auditoria-asignacion.entity';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
+import { RequirePermissions } from '../auth/decorators/require-permissions.decorator';
 
 @ApiTags('Auditoría')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('auditoria')
 export class AuditoriaController {
   constructor(private readonly auditoriaService: AuditoriaService) {}
 
   @Get()
+  @RequirePermissions('ASIGNACIONES_READ')
   @ApiOperation({
     summary: 'Listar todos los eventos de auditoría',
     description:
@@ -40,6 +43,7 @@ export class AuditoriaController {
   }
 
   @Get(':userId/:vehicleId')
+  @RequirePermissions('ASIGNACIONES_READ')
   @ApiOperation({
     summary: 'Historial de auditoría por clave compuesta',
     description:

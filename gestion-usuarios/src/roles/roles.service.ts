@@ -10,7 +10,7 @@ import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { RoleDeactivatedEvent } from './roles.events';
-import { RoleName } from './enums/role-name.enum';
+
 
 @Injectable()
 export class RolesService {
@@ -55,7 +55,7 @@ export class RolesService {
     return role;
   }
 
-  async findByName(name: RoleName): Promise<Role | null> {
+  async findByName(name: string): Promise<Role | null> {
     const role = await this.roleRepository.findOne({
       where: { name },
       relations: { userRoles: true },
@@ -107,10 +107,8 @@ export class RolesService {
     return { message: `Rol con id "${id}" eliminado correctamente` };
   }
 
-  /**
-   * Devuelve todos los valores válidos del enum RoleName
-   */
-  getAvailableRoles(): RoleName[] {
-    return Object.values(RoleName);
+  async getAvailableRoles(): Promise<string[]> {
+    const roles = await this.findAll();
+    return roles.map(r => r.name);
   }
 }

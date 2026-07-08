@@ -99,6 +99,7 @@ services:
                 kong.service.request.set_header("X-User-Id", tostring(user.userId or ""))
                 kong.service.request.set_header("X-User-Username", tostring(user.username or ""))
                 kong.service.request.set_header("X-User-Roles", table.concat(user.roles or {}, ","))
+                kong.service.request.set_header("X-User-Permissions", table.concat(user.permissions or {}, ","))
               end
 
   # Docs Zonas (Público — se elimina Authorization para evitar que Spring Security
