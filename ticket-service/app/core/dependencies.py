@@ -32,6 +32,25 @@ async def get_current_empleado_id(
         )
 
 
+class RequirePermissions:
+    def __init__(self, required_permission: str):
+        self.required_permission = required_permission
+
+    def __call__(self, x_user_permissions: Annotated[str | None, Header()] = None):
+        if not x_user_permissions:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="No se encontraron permisos en la solicitud",
+            )
+        
+        permissions = [p.strip() for p in x_user_permissions.split(",")]
+        if self.required_permission not in permissions:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Permiso requerido: {self.required_permission}",
+            )
+
+
 def get_ticket_repository(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> TicketRepository:

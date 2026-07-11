@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.core.dependencies import get_current_empleado_id, get_ticket_service
+from app.core.dependencies import get_current_empleado_id, get_ticket_service, RequirePermissions
 from app.schemas.ticket import (
     TicketAnular,
     TicketCreate,
@@ -34,6 +34,7 @@ async def crear_ticket(
     data: TicketCreate,
     service: Annotated[TicketService, Depends(get_ticket_service)],
     id_empleado: Annotated[uuid.UUID, Depends(get_current_empleado_id)],
+    _ = Depends(RequirePermissions("TICKETS_CREATE"))
 ):
     try:
         ticket = await service.create_ticket(data, id_empleado)
@@ -50,6 +51,7 @@ async def crear_ticket(
 async def obtener_ticket(
     id_ticket: uuid.UUID,
     service: Annotated[TicketService, Depends(get_ticket_service)],
+    _ = Depends(RequirePermissions("TICKETS_READ"))
 ):
     try:
         ticket = await service.get_ticket(id_ticket)
@@ -63,6 +65,7 @@ async def registrar_salida(
     id_ticket: uuid.UUID,
     data: TicketRegistrarSalida,
     service: Annotated[TicketService, Depends(get_ticket_service)],
+    _ = Depends(RequirePermissions("TICKETS_UPDATE"))
 ):
     try:
         ticket = await service.registrar_salida(id_ticket, data)
@@ -78,6 +81,7 @@ async def anular_ticket(
     id_ticket: uuid.UUID,
     data: TicketAnular,
     service: Annotated[TicketService, Depends(get_ticket_service)],
+    _ = Depends(RequirePermissions("TICKETS_UPDATE"))
 ):
     try:
         ticket = await service.anular_ticket(id_ticket, data)

@@ -1,10 +1,9 @@
 import {
-  IsEnum,
+  IsString,
   IsNotEmpty,
   IsUUID,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { RoleName } from '../../roles/enums/role-name.enum';
 
 export class CreateRoleuserDto {
   @ApiProperty({
@@ -16,13 +15,10 @@ export class CreateRoleuserDto {
   id_user!: string;
 
   @ApiProperty({
-    description: 'Nombre del rol a asignar (debe ser un valor del enum RoleName)',
+    description: 'Nombre del rol a asignar',
     example: 'ADMIN',
-    enum: RoleName,
   })
-  @IsEnum(RoleName, {
-    message: `El rol debe ser uno de los siguientes valores: ${Object.values(RoleName).join(', ')}`,
-  })
+  @IsString({ message: 'El nombre del rol debe ser una cadena de texto' })
   @IsNotEmpty({ message: 'El nombre del rol es obligatorio' })
-  role_name!: RoleName;
+  role_name!: string;
 }

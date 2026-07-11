@@ -3,8 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { ConfigService } from '@nestjs/config';
 import { UsersService } from '../users/users.service';
-import { endpointPermission } from './entities/endpointPermission.entity';
-import { EndpointPermissionRepository } from './repositories/endpointPermissions.repository';
+
 import { importSPKI, exportJWK } from 'jose';
 
 @Injectable()
@@ -13,7 +12,6 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private configService: ConfigService,
-    private readonly endpointPermissionRepository: EndpointPermissionRepository,
   ) {}
 
   async validateUser(username: string, pass: string): Promise<any> {
@@ -38,11 +36,28 @@ export class AuthService {
       .filter((ur: any) => ur.active === true)
       .map((ur: any) => ur.role.name);
 
+    // Extract unique active permissions
+    console.log("USER ROLES DUMP:", JSON.stringify(user.userRoles, null, 2));
+    const permissionsSet = new Set<string>();
+    user.userRoles
+      .filter((ur: any) => ur.active === true)
+      .forEach((ur: any) => {
+        if (ur.role.rolePermissions) {
+          ur.role.rolePermissions
+            .filter((rp: any) => rp.active === true && rp.permission.active === true)
+            .forEach((rp: any) => {
+              permissionsSet.add(rp.permission.name);
+            });
+        }
+      });
+    const permissions = Array.from(permissionsSet);
+
     const payload = {
       sub: user.id,
       username: user.username,
       audience: ["zonas-service", "usuarios-service", "vehiculos-service", "tickets-service"],
       roles,
+      permissions,
     };
 
     const access_token = this.jwtService.sign(payload, { keyid: 'main-key-2026' });
@@ -69,22 +84,7 @@ export class AuthService {
     }
   }
 
-  async validateRoles(endpoint: string, method: string, userRoles: string[]): Promise<boolean> {
-    const endpointPermission = await this.endpointPermissionRepository.find({
-      where: { path: endpoint, method },
-    });
 
-    if (!endpointPermission) {
-      throw new ForbiddenException('No se encontraron permisos para este endpoint y método');
-    }
-
-    const hasRole = endpointPermission.allowedRoles.some((role: string) => userRoles.includes(role));
-    if (!hasRole) {
-      throw new ForbiddenException(`El usuario no tiene el rol necesario. Roles requeridos: ${endpointPermission.allowedRoles.join(', ')}`);
-    }
-    
-    return true;
-  }
 
   async returnPublicKey() {
     const publicKeyBase64 = this.configService.get('JWT_PUBLIC_KEY');

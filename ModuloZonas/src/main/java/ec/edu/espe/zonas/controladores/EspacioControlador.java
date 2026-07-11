@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 import java.util.UUID;
@@ -34,6 +35,7 @@ public class EspacioControlador {
             @ApiResponse(responseCode = "200", description = "Operación exitosa")
     })
     @GetMapping("/")
+    @PreAuthorize("hasAuthority('ZONAS_READ')")
     public ResponseEntity<List<EspacioResponseDTO>> getZonas()
     {
         return ResponseEntity.ok(servicio.obtenerEspacios());//200 si es exitoso, 500 si falla
@@ -45,6 +47,7 @@ public class EspacioControlador {
             @ApiResponse(responseCode = "404", description = "Espacio no encontrado")
     })
     @GetMapping("/{idEspacio}")
+    @PreAuthorize("hasAuthority('ZONAS_READ')")
     public ResponseEntity<EspacioResponseDTO> obtenerEspacioPorId(@PathVariable UUID idEspacio)
     {
         return ResponseEntity.ok(servicio.obtenerEspacioPorId(idEspacio));
@@ -57,6 +60,7 @@ public class EspacioControlador {
             @ApiResponse(responseCode = "404", description = "Zona no encontrada")
     })
     @PostMapping("/")
+    @PreAuthorize("hasAuthority('ZONAS_CREATE')")
     public ResponseEntity<EspacioResponseDTO> crearZona(@Valid @RequestBody EspacioRequestDTO request){
         //ZonaResponseDTO res = servicio.crearZona(request);
         // return new ResponseEntity<>(res, HttpStatus.CREATED);
@@ -70,6 +74,7 @@ public class EspacioControlador {
             @ApiResponse(responseCode = "404", description = "Espacio no encontrado")
     })
     @PutMapping("/{idEspacio}")
+    @PreAuthorize("hasAuthority('ZONAS_UPDATE')")
     public ResponseEntity<EspacioResponseDTO> actualizarEspacio(@PathVariable UUID idEspacio, @Valid @RequestBody  EspacioRequestDTO request){
         return ResponseEntity.ok(servicio.actualizarEspacio(idEspacio, request));
     }
@@ -80,6 +85,7 @@ public class EspacioControlador {
             @ApiResponse(responseCode = "404", description = "Espacio no encontrado")
     })
     @DeleteMapping("/{idEspacio}")
+    @PreAuthorize("hasAuthority('ZONAS_DELETE')")
     public  ResponseEntity<Void> eliminarEspacio(@PathVariable UUID idEspacio){
         servicio.eliminarEspacio(idEspacio);
         return ResponseEntity.noContent().build();
@@ -92,6 +98,7 @@ public class EspacioControlador {
             @ApiResponse(responseCode = "404", description = "Espacio no encontrado")
     })
     @PostMapping("/{idEspacio}")
+    @PreAuthorize("hasAuthority('ZONAS_UPDATE')")
     public ResponseEntity<EspacioResponseDTO> actualizarEstado(@PathVariable UUID idEspacio, @RequestBody EstadoEspacio estado){
         if (estado == null) {
             return ResponseEntity.badRequest().build();
@@ -105,6 +112,7 @@ public class EspacioControlador {
             @ApiResponse(responseCode = "400", description = "Estado inválido")
     })
     @GetMapping("/estado")
+    @PreAuthorize("hasAuthority('ZONAS_READ')")
     public ResponseEntity<List<EspacioResponseDTO>> obtenerEspaciosPorEstado(@RequestBody EstadoEspacio estado){
         if (estado == null) {
             return ResponseEntity.badRequest().build();
@@ -118,6 +126,7 @@ public class EspacioControlador {
             @ApiResponse(responseCode = "400", description = "Datos inválidos")
     })
     @GetMapping("/zona-estado")
+    @PreAuthorize("hasAuthority('ZONAS_READ')")
     public ResponseEntity<List<EspacioResponseDTO>> obtenerEspaciosPorZonaYEstado(@Valid @RequestBody BusquedaZonaEstadoDTO request){
         return ResponseEntity.ok(servicio.obtenerEspaciosPorZonaYEstado(request.getIdZona(), request.getEstado()));
     }
@@ -128,6 +137,7 @@ public class EspacioControlador {
             @ApiResponse(responseCode = "400", description = "Tipo de espacio inválido")
     })
     @GetMapping("/tipo/{tipo}")
+    @PreAuthorize("hasAuthority('ZONAS_READ')")
     public ResponseEntity<List<EspacioResponseDTO>> obtenerEspaciosPorTipo(@PathVariable TipoEspacio tipo){
         return ResponseEntity.ok(servicio.buscarPorTipo(tipo));
     }
@@ -139,6 +149,7 @@ public class EspacioControlador {
             @ApiResponse(responseCode = "404", description = "Zona no encontrada")
     })
     @GetMapping("/zona/{idZona}/tipo/{tipo}")
+    @PreAuthorize("hasAuthority('ZONAS_READ')")
     public ResponseEntity<List<EspacioResponseDTO>> obtenerEspaciosPorTipoYZona(@PathVariable UUID idZona, @PathVariable TipoEspacio tipo){
         return ResponseEntity.ok(servicio.buscarPorTipoYZona(tipo, idZona));
     }
@@ -149,6 +160,7 @@ public class EspacioControlador {
             @ApiResponse(responseCode = "404", description = "Zona no encontrada")
     })
     @GetMapping("/zona/{idZona}")
+    @PreAuthorize("hasAuthority('ZONAS_READ')")
     public ResponseEntity<List<EspacioResponseDTO>> obtenerEspaciosPorZona(@PathVariable UUID idZona){
         return ResponseEntity.ok(servicio.buscarPorZona(idZona));
     }

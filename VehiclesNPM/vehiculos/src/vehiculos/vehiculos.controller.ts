@@ -6,9 +6,11 @@ import { UUID } from 'node:crypto';
 import { ApiOperation, ApiResponse, ApiBadRequestResponse, ApiConflictResponse, ApiNotFoundResponse, ApiExtraModels, ApiParam, ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Vehiculo } from './entities/vehiculo.entity';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
+import { PermissionsGuard } from 'src/auth/guards/permissions.guard';
+import { RequirePermissions } from 'src/auth/decorators/permissions.decorator';
 
 @ApiTags('vehiculos')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('vehiculos')
 export class VehiculosController {
   constructor(private readonly vehiculosService: VehiculosService) { }
@@ -18,6 +20,7 @@ export class VehiculosController {
   @ApiResponse({ status: 201, description: 'Vehículo creado exitosamente.' })
   @ApiBadRequestResponse({ description: 'Datos de entrada inválidos.' })
   @ApiConflictResponse({ description: 'La placa ya existe.' })
+  @RequirePermissions('VEHICULOS_CREATE')
   @Post()
   create(@Body() createVehiculoDto: CreateVehiculoDto) {
     return this.vehiculosService.create(createVehiculoDto);
@@ -26,6 +29,7 @@ export class VehiculosController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Retorna una lista de vehículos' })
   @ApiResponse({ status: 200, description: 'Lista de vehículos retornada exitosamente.', type: [Vehiculo] })
+  @RequirePermissions('VEHICULOS_READ')
   @Get()
   findAll() {
     return this.vehiculosService.findAll();
@@ -36,6 +40,7 @@ export class VehiculosController {
   @ApiResponse({ status: 200, description: 'Vehículo encontrado exitosamente.', type: Vehiculo })
   @ApiNotFoundResponse({ description: 'Vehículo no encontrado.' })
   @ApiParam({ name: 'id', description: 'UUID del vehículo a buscar', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @RequirePermissions('VEHICULOS_READ')
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.vehiculosService.findOne(id);
@@ -48,6 +53,7 @@ export class VehiculosController {
   @ApiResponse({ status: 200, description: 'Vehículo encontrado exitosamente.', type: Vehiculo })
   @ApiNotFoundResponse({ description: 'Vehículo no encontrado.' })
   @ApiParam({ name: 'placa', description: 'Placa del vehículo a buscar', example: 'ABC-1234' })
+  @RequirePermissions('VEHICULOS_READ')
   @Get('placa/:placa')
   findByPlaca(@Param('placa') placa: string) {
     return this.vehiculosService.findByPlaca(placa);
@@ -59,6 +65,7 @@ export class VehiculosController {
   @ApiResponse({ status: 200, description: 'Vehículos encontrados exitosamente.', type: Vehiculo, isArray: true })
   @ApiNotFoundResponse({ description: 'No se encontraron vehículos para el propietario.' })
   @ApiParam({ name: 'idPropietario', description: 'ID del propietario', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @RequirePermissions('VEHICULOS_READ')
   @Get('propietario/:idPropietario')
   findByPropietario(@Param('idPropietario') idPropietario: string) {
     return this.vehiculosService.findByPropietario(idPropietario);
@@ -71,6 +78,7 @@ export class VehiculosController {
   @ApiResponse({ status: 200, description: 'Vehículo actualizado exitosamente.', type: Vehiculo })
   @ApiExtraModels(UpdateAutoDto, UpdateMotocicletaDto, UpdateCamionetaDto)
   @ApiParam({ name: 'id', description: 'UUID del vehículo a actualizar', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @RequirePermissions('VEHICULOS_UPDATE')
   @Patch(':id')
   update(@Param('id') id: string, @Body(UpdateVehiculoPipe) updateVehiculoDto: UpdateVehiculoDto) {
     return this.vehiculosService.update(id, updateVehiculoDto);
@@ -84,6 +92,7 @@ export class VehiculosController {
   @ApiBadRequestResponse({ description: 'Datos de entrada inválidos.' })
   @ApiResponse({ status: 200, description: 'Vehículo reactivado exitosamente.', type: Vehiculo })
   @ApiParam({ name: 'id', description: 'UUID del vehículo a reactivar', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @RequirePermissions('VEHICULOS_UPDATE')
   @Patch(':id/reactivar')
   reactivar(@Param('id') id: string, @Body('idPropietario') idPropietario?: string) {
     return this.vehiculosService.reactivar(id, idPropietario);
@@ -94,6 +103,7 @@ export class VehiculosController {
   @ApiNotFoundResponse({ description: 'Vehículo no encontrado.' })
   @ApiResponse({ status: 200, description: 'Vehículo eliminado exitosamente.'})
   @ApiParam({ name: 'id', description: 'UUID del vehículo a eliminar', example: '123e4567-e89b-12d3-a456-426614174000' })
+  @RequirePermissions('VEHICULOS_DELETE')
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.vehiculosService.remove(id);

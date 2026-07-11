@@ -7,7 +7,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import {RoleusersModule} from "../roleusers/roleusers.module";
-import { EndpointPermissionRepository } from './repositories/endpointPermissions.repository';
+
 
 @Module({
   imports: [
@@ -35,7 +35,7 @@ import { EndpointPermissionRepository } from './repositories/endpointPermissions
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, EndpointPermissionRepository],
+  providers: [AuthService, JwtStrategy],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

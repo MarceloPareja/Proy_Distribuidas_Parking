@@ -60,14 +60,11 @@ export class AuthController {
   @Get('validate')
   @HttpCode(200)
   async validate(@Req() req) {
-    const method = req.headers['x-original-method'];
-    const path = req.headers['x-original-path'];
-    
-    await this.authService.validateRoles(path, method, req.user.roles);
     return {
       userId: req.user.userId,
       username: req.user.username,
       roles: req.user.roles,
+      permissions: req.user.permissions,
     };
   }
 
