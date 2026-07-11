@@ -9,11 +9,12 @@ import { Motocicleta } from './entities/motocicleta.entity';
 import { Camioneta } from './entities/camioneta.entity';
 import { PersonasClientService } from './personas-client.service';
 import { AuthModule } from 'src/auth/auth.module';
+import { EventPublisher } from './event-publisher';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Vehiculo, Auto, Motocicleta, Camioneta]), HttpModule, AuthModule],
   controllers: [VehiculosController],
-  providers: [VehiculosService, PersonasClientService],
+  providers: [VehiculosService, PersonasClientService, EventPublisher],
   exports: [VehiculosService],
 })
 export class VehiculosModule {}

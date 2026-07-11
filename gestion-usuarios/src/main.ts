@@ -7,8 +7,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.useGlobalPipes(new ValidationPipe());
 
+  app.setGlobalPrefix('api');
+
   const config = new DocumentBuilder()
-    .addServer('/api/usuarios')
     .addBearerAuth()
     .setTitle('Gestión de Usuarios')
     .setDescription('API para la gestión de usuarios, personas, roles y asignación de roles del sistema de Parking')

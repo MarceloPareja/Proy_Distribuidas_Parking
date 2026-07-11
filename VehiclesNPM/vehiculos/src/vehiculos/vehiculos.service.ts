@@ -11,6 +11,7 @@ import { map } from 'rxjs';
 import { notContains, validate } from 'class-validator';
 import { PersonasClientService } from './personas-client.service';
 import { ApiExtraModels } from '@nestjs/swagger';
+import { AuditEvent, EventPublisher } from './event-publisher';
 
 @ApiExtraModels(Vehiculo)
 @Injectable()
@@ -18,8 +19,25 @@ export class VehiculosService {
   constructor(@InjectRepository(Vehiculo)
     private repositoryVehiculo: Repository<Vehiculo>,
     private personasClientService: PersonasClientService,
+    private eventPublisher: EventPublisher
     ){
     }
+
+    // Método auxiliar para publicar eventos
+  private async emitEvent(
+    accion: string,
+    vehiculo: Vehiculo,
+    datosExtra?: any,
+  ) {
+    const event: AuditEvent = {
+      servicio: 'vehiculos',
+      accion,
+      entidad: 'Vehiculo',
+      datos: { ...vehiculo, ...datosExtra },
+      // usuario e ip se podrían obtener del contexto (request) si se inyecta
+    };
+    await this.eventPublisher.publish(event);
+  }
 
   async create(createVehiculoDto: CreateVehiculoDto) {
     const existe = await this.repositoryVehiculo.findOne({
@@ -39,8 +57,7 @@ export class VehiculosService {
     }
     if (existe) {
       throw new ConflictException("Ya existe un vehículo con esa placa");
-    }
-
+   }
     if (createVehiculoDto.idPropietario) {
       const personaExiste = await this.personasClientService.existePersona(createVehiculoDto.idPropietario);
       if (!personaExiste) {
@@ -50,7 +67,11 @@ export class VehiculosService {
 
     const vehiculo = FactoryVehiculos.crear(createVehiculoDto);
 
-    return this.repositoryVehiculo.save(vehiculo);
+    const saved = await this.repositoryVehiculo.save(vehiculo);
+
+    await this.emitEvent('CREATE', saved);
+
+    return saved;
 
   }
 
@@ -72,10 +93,13 @@ export class VehiculosService {
     }
 
     vehiculo.activo = true;
-    return this.repositoryVehiculo.save(vehiculo);
+    const saved = await this.repositoryVehiculo.save(vehiculo);
+    await this.emitEvent('REACTIVATE', saved);
+    return saved;
   }
 
   async findAll() {
+    
     return await this.repositoryVehiculo.find();
   }
 
@@ -91,6 +115,7 @@ export class VehiculosService {
     if(!existe){
       throw new NotFoundException("Vehiculo no encontrado");
     }
+    await this.emitEvent('READ', existe);
     return existe;
   }
 
@@ -105,13 +130,19 @@ export class VehiculosService {
     if (!existe) {
       throw new NotFoundException(`No existe un vehículo registrado con la placa ${placa}`);
     }
+    await this.emitEvent('READ', existe);
     return existe;
   }
 
   //Variante que no lanza excepción, útil cuando el gateway necesita
   //decidir entre "ya existe" vs "hay que registrarlo".
   async findByPlacaOpcional(placa: string) {
-    return this.repositoryVehiculo.findOne({ where: { placa } });
+    const existe = await this.repositoryVehiculo.findOne({ where: { placa } });
+    if (!existe) {
+      throw new NotFoundException(`No existe un vehículo registrado con la placa ${placa}`);
+    }
+    await this.emitEvent('READ', existe);
+    return existe;
   }
 
   //Reglas de negocio para autorizar el ingreso físico al parqueadero.
@@ -127,7 +158,9 @@ export class VehiculosService {
 
     vehiculo.estado = EstadoVehiculo.DENTRO;
     vehiculo.fechaUltimoIngreso = new Date();
-    return this.repositoryVehiculo.save(vehiculo);
+    const saved = await this.repositoryVehiculo.save(vehiculo);
+    await this.emitEvent('UPDATE', saved);
+    return saved;
   }
 
   async marcarSalida(vehiculo: Vehiculo) {

@@ -79,6 +79,23 @@ services:
       timeout: 5s
       retries: 5
 
+  db-audit:
+    image: postgres:16-alpine
+    container_name: db-audit
+    ports:
+      - "5436:5432"
+    environment:
+      POSTGRES_USER: audit
+      POSTGRES_PASSWORD: audit
+      POSTGRES_DB: auditoria
+    volumes:
+      - db-audit-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U audit"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   # ─────────────── MICROSERVICIOS ───────────────
 
   zonas:
@@ -108,14 +125,26 @@ services:
       DB_NOMBRE: vehiculos
       ZONAS_SERVICE_URL: http://host.docker.internal:8080
       GESTION_USUARIOS_URL: http://gestion-usuarios:3001
-      PUBLIC_KEY_URL: http://gestion-usuarios:3001/auth/jwks
+      PUBLIC_KEY_URL: ${PUBLIC_KEY_URL}
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_PORT: ${RABBITMQ_PORT}
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
+      RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
       db-vehiculos:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     ports:
       - "3000:3000"
+    networks:
+      - default
+      - audit-net
 
   gestion-usuarios:
     build:
@@ -172,7 +201,7 @@ services:
       DB_NOMBRE: asignaciones
       GESTION_USUARIOS_URL: http://gestion-usuarios:3001
       VEHICULOS_SERVICE_URL: http://vehiculos:3000
-      PUBLIC_KEY_URL: http://gestion-usuarios:3001/auth/jwks
+      PUBLIC_KEY_URL: ${PUBLIC_KEY_URL}
     depends_on:
       db-asignaciones:
         condition: service_healthy
@@ -182,6 +211,38 @@ services:
         condition: service_started
     ports:
       - "3002:3002"
+
+  audit-service:
+    build:
+      context: ./ms-auditoria
+    container_name: audit-service
+    env_file:
+      - .env
+    environment:
+      PORT: 3003
+      DB_HOST: db-audit
+      DB_PORT: 5432
+      DB_USER: audit
+      DB_PASSWORD: audit
+      DB_NAME: auditoria
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_PORT: ${RABBITMQ_PORT}
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
+      RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY}
+    depends_on:
+      db-audit:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "3003:3003"
+    networks:
+      - default
+      - audit-net
+
 
   # ─────────────── INFRAESTRUCTURA ───────────────
 
@@ -224,9 +285,37 @@ services:
           { "url": "http://localhost:8000/docs/asignaciones", "name": "Asignaciones" }
         ]
 
+   # --- El servicio de RabbitMQ ---
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: rabbitmq_dev
+    # Configura credenciales explícitas en lugar de usar guest/guest
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    ports:
+      - "5672:5672"      # Puerto de comunicación de AMQP (para Node.js)
+      - "15672:15672"    # Puerto del panel de administración web (Management Plugin)
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    # Asegura que RabbitMQ tenga tiempo de iniciar antes de que otros servicios lo busquen
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - audit-net
+
+networks:
+  audit-net:
+    driver: bridge
+
 volumes:
   db-vehiculos-data:
   db-usuarios-data:
   db-zonas-data:
   db-tickets-data:
   db-asignaciones-data:
+  rabbitmq_data:
+  db-audit-data:
