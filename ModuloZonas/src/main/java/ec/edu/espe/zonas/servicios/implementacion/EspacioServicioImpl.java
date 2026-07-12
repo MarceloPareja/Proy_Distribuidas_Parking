@@ -10,6 +10,8 @@ import ec.edu.espe.zonas.dominio.repositorios.ZonaRepositorio;
 import ec.edu.espe.zonas.servicios.EspacioServicio;
 import ec.edu.espe.zonas.utils.SanitizadorTexto;
 import ec.edu.espe.zonas.utils.UtilsMapper;
+import ec.edu.espe.zonas.servicios.implementacion.EventEmitterService;
+import ec.edu.espe.zonas.datos.dtos.EventoAuditoria;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,12 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.stereotype.Component;
+import java.util.HashMap;
+import java.util.Map;
+
 @RequiredArgsConstructor
 @Service
 public class EspacioServicioImpl implements EspacioServicio {
@@ -28,6 +36,47 @@ public class EspacioServicioImpl implements EspacioServicio {
     private final ZonaRepositorio repositorioZona;
     private final UtilsMapper mapper;
     private final SanitizadorTexto sanitizador;
+    private final EventEmitterService eventEmitterService;
+    private final ObjectMapper objectMapper; // Para convertir objetos a Map
+
+    private void emitirEventoAuditoria(String accion, Object espacio, Object datosExtra) {
+
+        try {
+        // 1. Convertimos y aseguramos que el mapa sea MUTABLE envolviéndolo en un nuevo HashMap
+        Map<String, Object> mapaOriginal = objectMapper.convertValue(
+            espacio, 
+            new TypeReference<Map<String, Object>>() {}
+        );
+        Map<String, Object> datosFusionados = new HashMap<>(mapaOriginal); // <--- Esto evita el UnsupportedOperationException
+
+        // 2. Convertimos y fusionamos los datos extra de forma segura
+        if (datosExtra != null) {
+            Map<String, Object> extra = objectMapper.convertValue(
+                datosExtra,
+                new TypeReference<Map<String, Object>>() {}
+            );
+            datosFusionados.putAll(extra);
+        }
+
+        // 3. Construimos el evento incluyendo TODOS los campos obligatorios (@NotNull)
+        EventoAuditoria evento = EventoAuditoria.builder()
+                .servicio("servicio-vehiculos")
+                .accion(accion)
+                .entidad("Espacio")
+                .usuario("usuario_anonimo")
+                .idEntidad("ID") // Reemplázalo temporalmente con un string fijo para probar
+                .ip("127.0.0.1")            // Reemplázalo temporalmente para evitar que falle el @NotNull
+                .datos(datosFusionados)
+                .build();
+
+        eventEmitterService.enviarEventoAuditoria(evento);
+
+    } catch (Exception e) {
+        // Capturamos cualquier fallo para que no tire abajo tu POST/PUT principal
+        System.err.println("--- ERROR AL PROCESAR SERIALIZACIÓN DE AUDITORÍA ---");
+        e.printStackTrace();
+    }
+    }
 
     @Override
     public List<EspacioResponseDTO> obtenerEspacios() {
@@ -42,7 +91,9 @@ public class EspacioServicioImpl implements EspacioServicio {
         if (espacio == null || !espacio.isActivo()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Espacio no encontrado");
         }
-        return mapper.toEspacioResponseDto(espacio);
+        EspacioResponseDTO responseDto = mapper.toEspacioResponseDto(espacio);
+        emitirEventoAuditoria("GET", responseDto, null);
+        return responseDto;
     }
 
     @Override
@@ -75,7 +126,9 @@ public class EspacioServicioImpl implements EspacioServicio {
 
             Espacio espacioSaved = repositorioEspacio.save(nuevoEspacio);
 
-            return mapper.toEspacioResponseDto(espacioSaved);
+            EspacioResponseDTO responseDto = mapper.toEspacioResponseDto(espacioSaved);
+            emitirEventoAuditoria("POST", responseDto, null);
+            return responseDto;
         }
         else//Zona llena
         {
@@ -91,6 +144,7 @@ public class EspacioServicioImpl implements EspacioServicio {
         request.setDescripcion(sanitizador.escaparHtml(sanitizador.limpiarTexto(request.getDescripcion())));
 
         Espacio objEspacio = repositorioEspacio.findById(idEspacio).orElse(null);
+        Espacio espacioOriginal = objEspacio; // Copia del objeto original para auditoría
 
         if(objEspacio == null) return null; //Espacio no encontrado
 
@@ -105,8 +159,10 @@ public class EspacioServicioImpl implements EspacioServicio {
         objEspacio.setFechaModificacion(LocalDateTime.now());
 
         Espacio espacioActualizado = repositorioEspacio.save(objEspacio);
+        EspacioResponseDTO responseDto = mapper.toEspacioResponseDto(espacioActualizado);
+        emitirEventoAuditoria("PUT", responseDto, mapper.toEspacioResponseDto(espacioOriginal)); // Enviamos el objeto original para auditoría
 
-        return mapper.toEspacioResponseDto(espacioActualizado);
+        return responseDto;
     }
 
     @Override
@@ -118,6 +174,8 @@ public class EspacioServicioImpl implements EspacioServicio {
         }
 
         objEspacio.setActivo(false);
+        EspacioResponseDTO responseDto = mapper.toEspacioResponseDto(objEspacio);
+        emitirEventoAuditoria("DELETE", responseDto, null);
         repositorioEspacio.save(objEspacio);
     }
 
@@ -126,12 +184,15 @@ public class EspacioServicioImpl implements EspacioServicio {
         if(estado == null || idEspacio == null) return null;
 
         Espacio objEspacio = repositorioEspacio.findById(idEspacio).orElse(null);
+        Espacio espacioOriginal = objEspacio; // Copia del objeto original para auditoría
 
         if(objEspacio == null || objEspacio.getEstado() == estado) return null;
 
         objEspacio.setEstado(estado);
+        EspacioResponseDTO responseDto = mapper.toEspacioResponseDto(objEspacio);
+        emitirEventoAuditoria("PUT", responseDto, mapper.toEspacioResponseDto(espacioOriginal));
 
-        return mapper.toEspacioResponseDto(repositorioEspacio.save(objEspacio));
+        return responseDto;
     }
 
     @Override

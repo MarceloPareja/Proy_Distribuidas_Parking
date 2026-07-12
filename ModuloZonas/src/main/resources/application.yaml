@@ -32,6 +32,12 @@ spring:
       resourceserver:
         jwt:
           jwk-set-uri: http://gestion-usuarios:3001/auth/jwks
+  
+  rabbitmq:
+    host: ${RABBITMQ_HOST:rabbitmq} # Cambia 'rabbitmq-broker' por el nombre real de tu contenedor
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
 
 server:
   port: 8080
@@ -52,5 +58,11 @@ springdoc:
   # Añadimos explícitamente la URL pública de Kong
   openapi:
     servers:
-      - url: http://localhost:8000
+      - url: ${KONG_URL:http://localhost:8000}
         description: Kong API Gateway
+
+app:
+  rabbitmq:
+    exchange: ${RABBITMQ_EXCHANGE:audit_exchange}
+    queue: ${RABBITMQ_QUEUE:audit_queue}
+    routing-key: ${RABBITMQ_ROUTING_KEY:audit.event}
