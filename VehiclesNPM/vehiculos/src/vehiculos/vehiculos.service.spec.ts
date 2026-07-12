@@ -23,6 +23,7 @@ describe('VehiculosService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         VehiculosService,
+      
         { provide: getRepositoryToken(Vehiculo), useValue: mockRepository },
         { provide: PersonasClientService, useValue: mockPersonasClientService },
       ],

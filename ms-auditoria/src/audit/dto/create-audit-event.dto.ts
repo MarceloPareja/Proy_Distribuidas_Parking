@@ -5,6 +5,7 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
   MinLength,
@@ -53,20 +54,31 @@ export class CreateAuditEventDto {
   })
   entidad!: string;
 
+  @ApiProperty(
+    {
+      description: 'El ID de la entidad afectada por la acción',
+      example: '123e4567-e89b-12d3-a456-426614174000',
+      required: false,
+    }
+  )
+  @IsString()
+  @IsOptional()
+  @IsUUID('4', { message: 'El ID de la entidad debe ser un UUID válido.' })
+  entidadId?: string;
+
   @ApiProperty({
     description: 'El rol del usuario que realizó la acción',
     example: 'admin',
-    required: false,
   })
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
   @MinLength(5)
   @MaxLength(25)
   @Matches(/^[a-zA-Z0-9._-]+$/, {
     message:
       'El rol solo puede contener letras, números, puntos, guiones bajos y guiones medios.',
   })
-  rol?: string;//Obligatorio para el usuario que realiza la acción, opcional para el resto de los casos.
+  rol!: string;//Obligatorio para el usuario que realiza la acción, opcional para el resto de los casos.
 
   @ApiProperty({
     description: 'Datos adicionales relacionados con la acción',
@@ -83,14 +95,14 @@ export class CreateAuditEventDto {
     required: false,
   })
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
   @MinLength(5) //ejemplo: "john.doe"
   @MaxLength(50)
   @Matches(/^[a-zA-Z0-9._-]+$/, {
     message:
       'El nombre de usuario solo puede contener letras, números, puntos, guiones bajos y guiones medios.',
   })
-  usuario?: string;//Obligatorio para el usuario que realiza la acción, opcional para el resto de los casos.
+  usuario!: string;//Obligatorio para el usuario que realiza la acción, opcional para el resto de los casos.
 
   @ApiProperty({
     description: 'La dirección IP pública del usuario que realizó la acción',
