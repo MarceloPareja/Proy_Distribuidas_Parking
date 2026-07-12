@@ -17,6 +17,7 @@ import {
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { ClientIp } from './decorators/client-ip.decorator';
 
 @ApiTags('Autenticación')
 @Controller('auth')
@@ -34,12 +35,12 @@ export class AuthController {
     status: 401,
     description: 'Credenciales inválidas o usuario inactivo.',
   })
-  async login(@Body() loginDto: LoginDto) {
+  async login(@Body() loginDto: LoginDto, @ClientIp() ip: string) {
     const user = await this.authService.validateUser(
       loginDto.username,
       loginDto.password,
     );
-    return this.authService.login(user);
+    return this.authService.login(user, ip);
   }
 
   @Post('refresh')
@@ -49,11 +50,14 @@ export class AuthController {
     status: 200,
     description: 'Retorna nuevo access_token y refresh_token.',
   })
-  async refresh(@Body('refresh_token') refreshToken: string) {
+  async refresh(
+    @Body('refresh_token') refreshToken: string,
+    @ClientIp() ip: string,
+  ) {
     if (!refreshToken) {
       throw new ForbiddenException('Se requiere un refresh_token');
     }
-    return this.authService.refreshTokens(refreshToken);
+    return this.authService.refreshTokens(refreshToken, ip);
   }
 
   @UseGuards(JwtAuthGuard)

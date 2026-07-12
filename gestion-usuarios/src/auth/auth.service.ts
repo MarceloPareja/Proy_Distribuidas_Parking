@@ -31,7 +31,7 @@ export class AuthService {
     return result;
   }
 
-  async login(user: any) {
+  async login(user: any, ip?: string) {
     const roles = user.userRoles
       .filter((ur: any) => ur.active === true)
       .map((ur: any) => ur.role.name);
@@ -58,6 +58,7 @@ export class AuthService {
       audience: ["zonas-service", "usuarios-service", "vehiculos-service", "tickets-service"],
       roles,
       permissions,
+      ip: ip ?? 'desconocida',
     };
 
     const access_token = this.jwtService.sign(payload, { keyid: 'main-key-2026' });
@@ -69,7 +70,7 @@ export class AuthService {
     };
   }
 
-  async refreshTokens(refreshToken: string) {
+  async refreshTokens(refreshToken: string, ip?: string) {
     try {
       const decoded = this.jwtService.verify(refreshToken);
       const user = await this.usersService.findOneByUsername(decoded.username);
@@ -78,7 +79,7 @@ export class AuthService {
         throw new UnauthorizedException('Usuario inactivo o no encontrado');
       }
 
-      return this.login(user);
+      return this.login(user, ip);
     } catch (e) {
       throw new UnauthorizedException('Refresh token inválido o expirado');
     }
