@@ -24,20 +24,20 @@ export class VehiculosService {
     }
 
     // Método auxiliar para publicar eventos
-  private async emitEvent(
-    accion: string,
-    vehiculo: Vehiculo,
-    datosExtra?: any,
-  ) {
-    const event: AuditEvent = {
-      servicio: 'vehiculos',
-      accion,
-      entidad: 'Vehiculo',
-      datos: { ...vehiculo, ...datosExtra },
-      // usuario e ip se podrían obtener del contexto (request) si se inyecta
-    };
-    await this.eventPublisher.publish(event);
-  }
+  // private async emitEvent(
+  //   accion: string,
+  //   vehiculo: Vehiculo,
+  //   datosExtra?: any,
+  // ) {
+  //   const event: AuditEvent = {
+  //     servicio: 'vehiculos',
+  //     accion,
+  //     entidad: 'Vehiculo',
+  //     datos: { ...vehiculo, ...datosExtra },
+  //     // usuario e ip se podrían obtener del contexto (request) si se inyecta
+  //   };
+  //   await this.eventPublisher.publish(event);
+  // }
 
   async create(createVehiculoDto: CreateVehiculoDto) {
     const existe = await this.repositoryVehiculo.findOne({
@@ -69,7 +69,7 @@ export class VehiculosService {
 
     const saved = await this.repositoryVehiculo.save(vehiculo);
 
-    await this.emitEvent('CREATE', saved);
+    //await this.emitEvent('CREATE', saved);
 
     return saved;
 
@@ -94,7 +94,7 @@ export class VehiculosService {
 
     vehiculo.activo = true;
     const saved = await this.repositoryVehiculo.save(vehiculo);
-    await this.emitEvent('REACTIVATE', saved);
+    //await this.emitEvent('REACTIVATE', saved);
     return saved;
   }
 
@@ -115,7 +115,7 @@ export class VehiculosService {
     if(!existe){
       throw new NotFoundException("Vehiculo no encontrado");
     }
-    await this.emitEvent('READ', existe);
+    //await this.emitEvent('READ', existe);
     return existe;
   }
 
@@ -130,7 +130,7 @@ export class VehiculosService {
     if (!existe) {
       throw new NotFoundException(`No existe un vehículo registrado con la placa ${placa}`);
     }
-    await this.emitEvent('READ', existe);
+    //await this.emitEvent('READ', existe);
     return existe;
   }
 
@@ -141,7 +141,7 @@ export class VehiculosService {
     if (!existe) {
       throw new NotFoundException(`No existe un vehículo registrado con la placa ${placa}`);
     }
-    await this.emitEvent('READ', existe);
+    //await this.emitEvent('READ', existe);
     return existe;
   }
 
@@ -159,7 +159,7 @@ export class VehiculosService {
     vehiculo.estado = EstadoVehiculo.DENTRO;
     vehiculo.fechaUltimoIngreso = new Date();
     const saved = await this.repositoryVehiculo.save(vehiculo);
-    await this.emitEvent('UPDATE', saved);
+    //await this.emitEvent('UPDATE', saved);
     return saved;
   }
 

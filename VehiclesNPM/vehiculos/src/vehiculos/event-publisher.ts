@@ -13,8 +13,10 @@ export interface AuditEvent {
   entidad: string;
   entidadId?: string;
   datos?: any;
-  usuario?: string;
-  ip?: string;
+  usuario: string;
+  ip: string;
+  rol: string;
+  mac: string;
 }
 
 @Injectable()

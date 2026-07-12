@@ -120,6 +120,8 @@ services:
     depends_on:
       db-zonas:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     ports:
       - "8080:8080"
     networks:
@@ -186,8 +188,14 @@ services:
     depends_on:
       db-usuarios:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     ports:
       - "3001:3001"
+    networks:
+      - default
+      - audit-net
+
 
   ticket-service:
     build: ./ticket-service
@@ -216,6 +224,10 @@ services:
       AUDIT_ROUTING_KEY: audit.event
     depends_on:
       - db-tickets
+    networks:
+      - default
+      - audit-net
+
 
   assignment-service:
     build:
@@ -247,6 +259,10 @@ services:
         condition: service_started
     ports:
       - "3002:3002"
+    networks:
+      - default
+      - audit-net
+
 
   audit-service:
     build:
