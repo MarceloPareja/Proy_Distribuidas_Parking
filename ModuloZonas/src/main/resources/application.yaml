@@ -66,3 +66,5 @@ app:
     exchange: ${RABBITMQ_EXCHANGE:audit_exchange}
     queue: ${RABBITMQ_QUEUE:audit_queue}
     routing-key: ${RABBITMQ_ROUTING_KEY:audit.event}
+    audit-exchange: ${AUDIT_EXCHANGE:audit_exchange}
+    audit-routing-key: ${AUDIT_ROUTING_KEY:audit.event}

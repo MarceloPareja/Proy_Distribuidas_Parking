@@ -19,7 +19,7 @@ import { EventoAuditoria } from './audit/entities/evento-auditoria.entity';
         password: config.get('DB_PASSWORD'),
         database: config.get('DB_NAME'),
         entities: [EventoAuditoria],
-        synchronize: true,
+        synchronize: false,
         logging: false,
       }),
       inject: [ConfigService],

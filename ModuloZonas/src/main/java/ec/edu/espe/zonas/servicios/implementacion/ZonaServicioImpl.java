@@ -72,7 +72,7 @@ public class ZonaServicioImpl implements ZonaServicio {
         objZona.setEstado(1);//Inicia como activo
         objZona.setDescripcion(request.getDescripcion());
         objZona.setTipo(TipoZona.valueOf(String.valueOf(request.getTipo())));
-        objZona.setFechaCreacion(LocalDateTime.now());
+        objZona.setFechaCreacion(LocalDateTime.now(java.time.ZoneOffset.UTC));
 
 
 

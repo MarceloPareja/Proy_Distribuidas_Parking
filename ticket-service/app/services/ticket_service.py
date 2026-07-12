@@ -15,6 +15,7 @@ from app.utils.exceptions import (
     TicketNoEncontradoException,
     VehiculoNoEncontradoException,
 )
+from app.utils.rabbitmq_publisher import rabbitmq_publisher
 
 
 class TicketService:
@@ -69,8 +70,11 @@ class TicketService:
             tarifa_hora_aplicada=tarifa_hora,
         )
         ticket_creado = await self.ticket_repository.create(nuevo_ticket)
-        # Sincronizar estado físico en Zonas (Bug 1 Fix)
-        await self.zonas_client.actualizar_estado_espacio(data.id_espacio, "OCUPADO", self.token)
+        # Emitir evento a RabbitMQ (Outbox Pattern)
+        await rabbitmq_publisher.publish_ticket_event(
+            "created", 
+            {"id_espacio": str(data.id_espacio), "estado": "OCUPADO"}
+        )
         return ticket_creado
 
     async def registrar_salida(
@@ -95,8 +99,11 @@ class TicketService:
         ticket.estado_ticket = EstadoTicket.PAGADO
 
         ticket_actualizado = await self.ticket_repository.update(ticket)
-        # Liberar espacio en Zonas
-        await self.zonas_client.actualizar_estado_espacio(ticket.id_espacio, "DISPONIBLE", self.token)
+        # Emitir evento a RabbitMQ para liberar espacio
+        await rabbitmq_publisher.publish_ticket_event(
+            "salida_registrada", 
+            {"id_espacio": str(ticket.id_espacio), "estado": "DISPONIBLE"}
+        )
         return ticket_actualizado
 
     async def anular_ticket(
@@ -112,8 +119,11 @@ class TicketService:
 
         ticket.estado_ticket = EstadoTicket.ANULADO
         ticket_actualizado = await self.ticket_repository.update(ticket)
-        # Liberar espacio en Zonas
-        await self.zonas_client.actualizar_estado_espacio(ticket.id_espacio, "DISPONIBLE", self.token)
+        # Emitir evento a RabbitMQ para liberar espacio
+        await rabbitmq_publisher.publish_ticket_event(
+            "anulado", 
+            {"id_espacio": str(ticket.id_espacio), "estado": "DISPONIBLE"}
+        )
         return ticket_actualizado
 
     async def get_ticket(self, id_ticket: uuid.UUID) -> Ticket:

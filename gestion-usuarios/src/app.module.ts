@@ -17,6 +17,7 @@ import { RolePermission } from './roles/entities/role-permission.entity';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AuthModule } from './auth/auth.module';
 import { SeederService } from './utils/seeder.service';
+import { AuditModule } from './audit/audit.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -33,14 +34,15 @@ import { SeederService } from './utils/seeder.service';
         password: configService.get('DB_CONTRASENA'),
         database: configService.get('DB_NOMBRE'),
         entities:[Persona, User, Role, UserRole, Permission, RolePermission],
-        synchronize: true,
+        synchronize: false,
         logging: true,
       }),
       inject: [ConfigService],
     }),
     PersonasModule, UsersModule, RolesModule, RoleusersModule,
     EventEmitterModule.forRoot(),
-    AuthModule
+    AuthModule,
+    AuditModule
   ],
   providers: [SeederService],
 })

@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
         response.put("status", HttpStatus.BAD_REQUEST.value());
         response.put("error", "Error de validación");
         response.put("errores", errores);
-        response.put("timestamp", LocalDateTime.now().toString());
+        response.put("timestamp", LocalDateTime.now(java.time.ZoneOffset.UTC).toString());
 
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
@@ -40,7 +40,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> response = new HashMap<>();
         response.put("status", ex.getStatusCode().value());
         response.put("error", ex.getReason());
-        response.put("timestamp", LocalDateTime.now().toString());
+        response.put("timestamp", LocalDateTime.now(java.time.ZoneOffset.UTC).toString());
 
         return new ResponseEntity<>(response, ex.getStatusCode());
     }

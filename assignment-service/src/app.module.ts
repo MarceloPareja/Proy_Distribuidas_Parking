@@ -6,6 +6,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AsignacionesModule } from './asignaciones/asignaciones.module';
 import { AuditoriaModule } from './auditoria/auditoria.module';
 import { AuthModule } from './auth/auth.module';
+import { AuditModule } from './audit/audit.module';
 
 import { AsignacionVehiculo } from './asignaciones/entities/asignacion-vehiculo.entity';
 import { AuditoriaAsignacion } from './auditoria/entities/auditoria-asignacion.entity';
@@ -38,7 +39,7 @@ import { AuditoriaAsignacion } from './auditoria/entities/auditoria-asignacion.e
         password: configService.get<string>('DB_CONTRASENA'),
         database: configService.get<string>('DB_NOMBRE'),
         entities: [AsignacionVehiculo, AuditoriaAsignacion],
-        synchronize: true,
+        synchronize: false,
         logging: false,
       }),
       inject: [ConfigService],
@@ -48,6 +49,7 @@ import { AuditoriaAsignacion } from './auditoria/entities/auditoria-asignacion.e
     AuthModule,
     AsignacionesModule,
     AuditoriaModule,
+    AuditModule,
   ],
 })
 export class AppModule {}

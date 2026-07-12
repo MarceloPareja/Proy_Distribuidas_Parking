@@ -122,7 +122,7 @@ public class EspacioServicioImpl implements EspacioServicio {
             }
 
             nuevoEspacio.setActivo(true);
-            nuevoEspacio.setFechaCreacion(LocalDateTime.now());
+            nuevoEspacio.setFechaCreacion(LocalDateTime.now(java.time.ZoneOffset.UTC));
 
             Espacio espacioSaved = repositorioEspacio.save(nuevoEspacio);
 
@@ -156,7 +156,7 @@ public class EspacioServicioImpl implements EspacioServicio {
             Zona objZona = repositorioZona.findById(request.getIdZona()).orElse(null);
             if(objZona != null) objEspacio.setZona(objZona);
         };
-        objEspacio.setFechaModificacion(LocalDateTime.now());
+        objEspacio.setFechaModificacion(LocalDateTime.now(java.time.ZoneOffset.UTC));
 
         Espacio espacioActualizado = repositorioEspacio.save(objEspacio);
         EspacioResponseDTO responseDto = mapper.toEspacioResponseDto(espacioActualizado);

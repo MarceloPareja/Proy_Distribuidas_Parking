@@ -75,7 +75,7 @@ services:
                 return kong.response.exit(401, { message = "Falta el header Authorization" })
               end
               
-              local res, err = httpc:request_uri("http://gestion-usuarios:3001/auth/validate", {
+              local res, err = httpc:request_uri("http://gestion-usuarios:3001/api/usuarios/auth/validate", {
                 method = "GET",
                 headers = {
                   ["Authorization"] = auth_header,
@@ -167,7 +167,7 @@ services:
                 return kong.response.exit(401, { message = "Falta el header Authorization" })
               end
               
-              local res, err = httpc:request_uri("http://gestion-usuarios:3001/auth/validate", {
+              local res, err = httpc:request_uri("http://gestion-usuarios:3001/api/usuarios/auth/validate", {
                 method = "GET",
                 headers = {
                   ["Authorization"] = auth_header,
@@ -191,6 +191,7 @@ services:
                 kong.service.request.set_header("X-User-Id", tostring(user.userId or ""))
                 kong.service.request.set_header("X-User-Username", tostring(user.username or ""))
                 kong.service.request.set_header("X-User-Roles", table.concat(user.roles or {}, ","))
+                kong.service.request.set_header("X-User-Permissions", table.concat(user.permissions or {}, ","))
               end
 
   # Docs Vehículos (Público, sin bloque de plugins)
@@ -247,7 +248,7 @@ services:
                 return kong.response.exit(401, { message = "Falta el header Authorization" })
               end
               
-              local res, err = httpc:request_uri("http://gestion-usuarios:3001/auth/validate", {
+              local res, err = httpc:request_uri("http://gestion-usuarios:3001/api/usuarios/auth/validate", {
                 method = "GET",
                 headers = {
                   ["Authorization"] = auth_header,
@@ -271,6 +272,7 @@ services:
                 kong.service.request.set_header("X-User-Id", tostring(user.userId or ""))
                 kong.service.request.set_header("X-User-Username", tostring(user.username or ""))
                 kong.service.request.set_header("X-User-Roles", table.concat(user.roles or {}, ","))
+                kong.service.request.set_header("X-User-Permissions", table.concat(user.permissions or {}, ","))
               end
 
 # Docs Usuarios (Público — apunta al endpoint JSON real de NestJS Swagger)
@@ -327,7 +329,7 @@ services:
                 return kong.response.exit(401, { message = "Falta el header Authorization" })
               end
               
-              local res, err = httpc:request_uri("http://gestion-usuarios:3001/auth/validate", {
+              local res, err = httpc:request_uri("http://gestion-usuarios:3001/api/usuarios/auth/validate", {
                 method = "GET",
                 headers = {
                   ["Authorization"] = auth_header,
@@ -351,6 +353,7 @@ services:
                 kong.service.request.set_header("X-User-Id", tostring(user.userId or ""))
                 kong.service.request.set_header("X-User-Username", tostring(user.username or ""))
                 kong.service.request.set_header("X-User-Roles", table.concat(user.roles or {}, ","))
+                kong.service.request.set_header("X-User-Permissions", table.concat(user.permissions or {}, ","))
               end
 
   # Docs Tickets (Público, sin bloque de plugins)
@@ -410,7 +413,7 @@ services:
                 return kong.response.exit(401, { message = "Falta el header Authorization" })
               end
               
-              local res, err = httpc:request_uri("http://gestion-usuarios:3001/auth/validate", {
+              local res, err = httpc:request_uri("http://gestion-usuarios:3001/api/usuarios/auth/validate", {
                 method = "GET",
                 headers = {
                   ["Authorization"] = auth_header,
@@ -434,6 +437,7 @@ services:
                 kong.service.request.set_header("X-User-Id", tostring(user.userId or ""))
                 kong.service.request.set_header("X-User-Username", tostring(user.username or ""))
                 kong.service.request.set_header("X-User-Roles", table.concat(user.roles or {}, ","))
+                kong.service.request.set_header("X-User-Permissions", table.concat(user.permissions or {}, ","))
               end
 
   # Docs Asignaciones (Público, sin bloque de plugins)

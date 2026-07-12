@@ -113,6 +113,8 @@ services:
       RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
       RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY}
+      AUDIT_EXCHANGE: audit_exchange
+      AUDIT_ROUTING_KEY: audit.event
       KONG_URL: ${KONG_URL}
       PUBLIC_KEY_URL: ${PUBLIC_KEY_URL}
     depends_on:
@@ -135,16 +137,16 @@ services:
       DB_USUARIO: vehiculos
       DB_CONTRASENA: vehiculos
       DB_NOMBRE: vehiculos
-      ZONAS_SERVICE_URL: http://host.docker.internal:8080
-      GESTION_USUARIOS_URL: http://gestion-usuarios:3001
+      ZONAS_SERVICE_URL: http://kong:8000/api/v1/zonas
+      GESTION_USUARIOS_URL: http://kong:8000/api/usuarios
       PUBLIC_KEY_URL: ${PUBLIC_KEY_URL}
       RABBITMQ_HOST: ${RABBITMQ_HOST}
       RABBITMQ_PORT: ${RABBITMQ_PORT}
       RABBITMQ_USER: ${RABBITMQ_USER}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
-      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
-      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
-      RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY}
+      RABBITMQ_QUEUE: audit_queue
+      RABBITMQ_EXCHANGE: audit_exchange
+      RABBITMQ_ROUTING_KEY: audit.event
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
@@ -172,9 +174,15 @@ services:
       ROOT_USER_NAME: super
       ROOT_USER_LASTNAME: usuario
       ROOT_USER_DNI: 1728143247
-      JWT_SECRET: mysecretkey,
       JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_PORT: ${RABBITMQ_PORT}
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_QUEUE: audit_queue
+      RABBITMQ_EXCHANGE: audit_exchange
+      RABBITMQ_ROUTING_KEY: audit.event
     depends_on:
       db-usuarios:
         condition: service_healthy
@@ -193,10 +201,19 @@ services:
       DB_PASSWORD: postgres
       TARIFA_ESPACIO: "1.50"
       TARIFA_HORA_MINIMA: "1.0"
-      ZONAS_URL: http://zonas:8080
-      VEHICULOS_URL: http://vehiculos:3000
-      USUARIOS_URL: http://gestion-usuarios:3001
+      ZONAS_URL: http://kong:8000/api/v1/zonas
+      VEHICULOS_URL: http://kong:8000/api/vehiculos
+      USUARIOS_URL: http://kong:8000/api/usuarios
       PUBLIC_KEY_URL: ${PUBLIC_KEY_URL}
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_PORT: ${RABBITMQ_PORT}
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
+      RABBITMQ_EXCHANGE: parking.events
+      RABBITMQ_ROUTING_KEY: ticket.#
+      AUDIT_EXCHANGE: audit_exchange
+      AUDIT_ROUTING_KEY: audit.event
     depends_on:
       - db-tickets
 
@@ -211,9 +228,16 @@ services:
       DB_USUARIO: asignaciones
       DB_CONTRASENA: asignaciones
       DB_NOMBRE: asignaciones
-      GESTION_USUARIOS_URL: http://gestion-usuarios:3001
-      VEHICULOS_SERVICE_URL: http://vehiculos:3000
+      GESTION_USUARIOS_URL: http://kong:8000/api/usuarios
+      VEHICULOS_SERVICE_URL: http://kong:8000/api/vehiculos
       PUBLIC_KEY_URL: ${PUBLIC_KEY_URL}
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_PORT: ${RABBITMQ_PORT}
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_QUEUE: audit_queue
+      RABBITMQ_EXCHANGE: audit_exchange
+      RABBITMQ_ROUTING_KEY: audit.event
     depends_on:
       db-asignaciones:
         condition: service_healthy

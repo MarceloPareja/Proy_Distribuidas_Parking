@@ -52,6 +52,16 @@ class Settings(BaseSettings):
     VEHICULOS_URL: str
     USUARIOS_URL: str
 
+    # ---------- RabbitMQ ----------
+    RABBITMQ_HOST: str = "rabbitmq"
+    RABBITMQ_PORT: int = 5672
+    RABBITMQ_USER: str = "guest"
+    RABBITMQ_PASSWORD: str = "guest"
+    RABBITMQ_EXCHANGE: str = "parking.events"
+    RABBITMQ_ROUTING_KEY: str = "ticket.#"
+    AUDIT_EXCHANGE: str = "audit_exchange"
+    AUDIT_ROUTING_KEY: str = "audit.event"
+
     # ---------- Timeouts de clients HTTP ----------
     HTTP_CLIENT_TIMEOUT: float = 5.0
 

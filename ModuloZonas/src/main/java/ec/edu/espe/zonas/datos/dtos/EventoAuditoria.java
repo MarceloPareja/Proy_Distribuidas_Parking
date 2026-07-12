@@ -28,5 +28,7 @@ public class EventoAuditoria {
 
     private Object datos;
 
-    private String ip;      
+    private String ip;
+    private String mac;
+    private String rol;
 }

@@ -32,6 +32,15 @@ public class RabbitMQConfig {
     public String getExchangeName() { return exchangeName; }
     public String getRoutingKey() { return routingKey; }
 
+    @Value("${app.rabbitmq.audit-exchange}")
+    private String auditExchangeName;
+
+    @Value("${app.rabbitmq.audit-routing-key}")
+    private String auditRoutingKey;
+
+    public String getAuditExchangeName() { return auditExchangeName; }
+    public String getAuditRoutingKey() { return auditRoutingKey; }
+
     @Bean
     public Queue queue() {
         return new Queue(queueName, true); // true = durable (sobrevive a reinicios del broker)
@@ -40,6 +49,11 @@ public class RabbitMQConfig {
     @Bean
     public TopicExchange exchange() {
         return new TopicExchange(exchangeName);
+    }
+
+    @Bean
+    public TopicExchange auditExchange() {
+        return new TopicExchange(auditExchangeName);
     }
 
     @Bean
