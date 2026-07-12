@@ -311,14 +311,14 @@ services:
     ports:
       - "8081:8080"
     environment:
-      # ACTUALIZADO: Ambos apuntan a Kong (puerto 8000)
       URLS: >-
         [
           { "url": "http://localhost:8000/docs/vehiculos", "name": "Vehiculos" },
           { "url": "http://localhost:8000/docs/usuarios", "name": "Usuarios" },
           { "url": "http://localhost:8000/docs/zonas", "name": "Zonas" },
           { "url": "http://localhost:8000/docs/tickets", "name": "Tickets" },
-          { "url": "http://localhost:8000/docs/asignaciones", "name": "Asignaciones" }
+          { "url": "http://localhost:8000/docs/asignaciones", "name": "Asignaciones" },
+          { "url": "http://localhost:8000/docs/auditoria", "name": "Auditoria" }
         ]
 
    # --- El servicio de RabbitMQ ---
