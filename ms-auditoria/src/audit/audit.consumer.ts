@@ -4,8 +4,7 @@ import { AuditService } from './audit.service';
 import * as amqp from 'amqplib';
 import { plainToClass } from 'class-transformer';
 import { CreateAuditEventDto } from './dto/create-audit-event.dto';
-import validate from 'node_modules/uuid/dist/validate';
-import { ValidationError } from 'class-validator';
+import { validate, ValidationError } from 'class-validator';
 
 @Injectable()
 export class AuditConsumer implements OnModuleInit {

@@ -85,7 +85,7 @@ export class CreateAuditEventDto {
   @IsString()
   @IsOptional()
   @MinLength(5) //ejemplo: "john.doe"
-  @MaxLength(25)
+  @MaxLength(50)
   @Matches(/^[a-zA-Z0-9._-]+$/, {
     message:
       'El nombre de usuario solo puede contener letras, números, puntos, guiones bajos y guiones medios.',

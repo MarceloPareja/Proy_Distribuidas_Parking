@@ -12,7 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import org.springframework.web.util.ContentCachingRequestWrapper;
+
 
 import java.io.IOException;
 import java.util.List;
@@ -35,10 +35,7 @@ public class AuditFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Cache the request to read body if necessary (optional)
-        ContentCachingRequestWrapper requestWrapper = new ContentCachingRequestWrapper(request);
-
-        filterChain.doFilter(requestWrapper, response);
+        filterChain.doFilter(request, response);
 
         if (response.getStatus() < 400) {
             String accion = mapMethodToAction(method);
@@ -67,6 +64,9 @@ public class AuditFilter extends OncePerRequestFilter {
                 if (xUserRoles != null && !xUserRoles.isEmpty()) rol = xUserRoles.split(",")[0];
             }
 
+            java.util.Map<String, String> datos = new java.util.HashMap<>();
+            datos.put("path", request.getRequestURI());
+
             EventoAuditoria evento = EventoAuditoria.builder()
                     .servicio("ms-zonas")
                     .accion(accion)
@@ -75,7 +75,7 @@ public class AuditFilter extends OncePerRequestFilter {
                     .rol(rol)
                     .ip(ip)
                     .mac(mac)
-                    .datos(request.getRequestURI())
+                    .datos(datos)
                     .build();
 
             auditPublisher.publishAuditEvent(evento);
