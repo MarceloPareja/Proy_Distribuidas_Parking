@@ -31,7 +31,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: http://gestion-usuarios:3001/auth/jwks
+          jwk-set-uri: ${PUBLIC_KEY_URL:http://gestion-usuarios:3001/auth/jwks}
   
   rabbitmq:
     host: ${RABBITMQ_HOST:rabbitmq} # Cambia 'rabbitmq-broker' por el nombre real de tu contenedor

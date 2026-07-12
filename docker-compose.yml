@@ -114,6 +114,7 @@ services:
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE}
       RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY}
       KONG_URL: ${KONG_URL}
+      PUBLIC_KEY_URL: ${PUBLIC_KEY_URL}
     depends_on:
       db-zonas:
         condition: service_healthy
@@ -289,11 +290,11 @@ services:
       # ACTUALIZADO: Ambos apuntan a Kong (puerto 8000)
       URLS: >-
         [
-          { "url": "${KONG_URL}/docs/vehiculos", "name": "Vehiculos" },
-          { "url": "${KONG_URL}/docs/usuarios", "name": "Usuarios" },
-          { "url": "${KONG_URL}/docs/zonas", "name": "Zonas" },
-          { "url": "${KONG_URL}/docs/tickets", "name": "Tickets" },
-          { "url": "${KONG_URL}/docs/asignaciones", "name": "Asignaciones" }
+          { "url": "http://localhost:8000/docs/vehiculos", "name": "Vehiculos" },
+          { "url": "http://localhost:8000/docs/usuarios", "name": "Usuarios" },
+          { "url": "http://localhost:8000/docs/zonas", "name": "Zonas" },
+          { "url": "http://localhost:8000/docs/tickets", "name": "Tickets" },
+          { "url": "http://localhost:8000/docs/asignaciones", "name": "Asignaciones" }
         ]
 
    # --- El servicio de RabbitMQ ---
@@ -315,7 +316,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 30s
+      start_period: 60s
     networks:
       - audit-net
 
