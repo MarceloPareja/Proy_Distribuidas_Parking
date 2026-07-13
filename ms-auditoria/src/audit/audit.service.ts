@@ -17,8 +17,6 @@ export class AuditService {
   async create(dto: CreateAuditEventDto): Promise<EventoAuditoria> {
     const mewEvent = this.auditRepo.create({
       ...dto,
-      username: dto.usuario,
-      entidadId: dto.entidadId || dto.idEntidad,
       timestamp: new Date(),
     });
 

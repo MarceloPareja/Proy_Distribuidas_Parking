@@ -15,7 +15,7 @@ export interface AuditEvent {
   datos?: any;
   usuario: string;
   ip: string;
-  rol: string;
+  rol?: string;
   mac: string;
 }
 

@@ -72,7 +72,7 @@ export class CreateAuditEventDto {
   })
   @IsString()
   @IsNotEmpty()
-  @MinLength(5)
+  @MinLength(3)
   @MaxLength(25)
   @Matches(/^[a-zA-Z0-9._-]+$/, {
     message:
@@ -89,23 +89,6 @@ export class CreateAuditEventDto {
   @IsOptional()
   datos?: Record<string, any>;
 
-  @ApiProperty({
-    description: 'El ID de la entidad afectada por la acción',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-    required: false,
-  })
-  @IsString()
-  @IsOptional()
-  entidadId?: string;
-
-  @ApiProperty({
-    description: 'El ID de la entidad afectada por la acción (alias para compatibilidad)',
-    example: '123e4567-e89b-12d3-a456-426614174000',
-    required: false,
-  })
-  @IsString()
-  @IsOptional()
-  idEntidad?: string;
 
   @ApiProperty({
     description: 'El nombre de usuario que realizó la acción',
@@ -114,7 +97,7 @@ export class CreateAuditEventDto {
   })
   @IsString()
   @IsNotEmpty()
-  @MinLength(5) //ejemplo: "john.doe"
+  @MinLength(3) //ejemplo: "john.doe"
   @MaxLength(50)
   @Matches(/^[a-zA-Z0-9._-]+$/, {
     message:

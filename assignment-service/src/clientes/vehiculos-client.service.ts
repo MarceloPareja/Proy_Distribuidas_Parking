@@ -45,7 +45,7 @@ export class VehiculosClientService {
     try {
       const headers = token ? { Authorization: token } : {};
       const response = await firstValueFrom(
-        this.httpService.get(`${this.baseUrl}/api/vehiculos/${vehicleId}`, {
+        this.httpService.get(`${this.baseUrl}/${vehicleId}`, {
           timeout: 3000,
           headers,
         }),
@@ -69,7 +69,7 @@ export class VehiculosClientService {
         );
       }
       this.logger.error(
-        `Error al obtener vehículo ${vehicleId}: ${error?.message}`,
+        `Error al obtener vehículo ${vehicleId}: ${error?.message} - status: ${error?.response?.status}`,
       );
       throw new ServiceUnavailableException(
         'No se pudo obtener el vehículo en este momento',
@@ -86,7 +86,7 @@ export class VehiculosClientService {
     try {
       const headers = token ? { Authorization: token } : {};
       await firstValueFrom(
-        this.httpService.get(`${this.baseUrl}/api/vehiculos/${vehicleId}`, {
+        this.httpService.get(`${this.baseUrl}/${vehicleId}`, {
           timeout: 3000,
           headers,
         }),
@@ -97,7 +97,7 @@ export class VehiculosClientService {
         return false;
       }
       this.logger.error(
-        `No se pudo validar el vehículo ${vehicleId}: ${error?.message}`,
+        `No se pudo validar el vehículo ${vehicleId}: ${error?.message} - status: ${error?.response?.status}`,
       );
       throw new ServiceUnavailableException(
         'No se pudo validar el vehículo en este momento',

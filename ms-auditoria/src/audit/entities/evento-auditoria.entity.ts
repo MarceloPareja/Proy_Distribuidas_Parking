@@ -31,7 +31,7 @@ export class EventoAuditoria {
         description: 'El nombre de usuario que realizó la acción',
         example: 'mpareja'
     })
-    @Column({type : 'varchar', length: 100})
+    @Column({ name: 'username', type : 'varchar', length: 100})
     usuario!: string;
 
     @ApiProperty({
