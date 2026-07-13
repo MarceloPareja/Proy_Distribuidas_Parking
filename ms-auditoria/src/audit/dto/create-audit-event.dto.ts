@@ -78,6 +78,24 @@ export class CreateAuditEventDto {
   datos?: Record<string, any>;
 
   @ApiProperty({
+    description: 'El ID de la entidad afectada por la acción',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  entidadId?: string;
+
+  @ApiProperty({
+    description: 'El ID de la entidad afectada por la acción (alias para compatibilidad)',
+    example: '123e4567-e89b-12d3-a456-426614174000',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  idEntidad?: string;
+
+  @ApiProperty({
     description: 'El nombre de usuario que realizó la acción',
     example: 'mpareja',
     required: false,
