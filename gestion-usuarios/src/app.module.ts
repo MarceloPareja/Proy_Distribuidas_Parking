@@ -34,7 +34,7 @@ import { AuditModule } from './audit/audit.module';
         password: configService.get('DB_CONTRASENA'),
         database: configService.get('DB_NOMBRE'),
         entities:[Persona, User, Role, UserRole, Permission, RolePermission],
-        synchronize: false,
+        synchronize: true,
         logging: true,
       }),
       inject: [ConfigService],

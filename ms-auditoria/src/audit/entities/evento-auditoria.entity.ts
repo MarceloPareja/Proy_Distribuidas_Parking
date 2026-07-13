@@ -21,7 +21,7 @@ export class EventoAuditoria {
     accion!: string;
 
     @ApiProperty({
-        description: 'La entidad afectada por la acción',
+        description: 'El tipo de entidad afectada por la acción',
         example: 'vehiculo'
     })
     @Column({type: 'varchar', length: 100})
@@ -31,8 +31,8 @@ export class EventoAuditoria {
         description: 'El nombre de usuario que realizó la acción',
         example: 'mpareja'
     })
-    @Column({type : 'varchar', length: 100, nullable: true})
-    username!: string;
+    @Column({type : 'varchar', length: 100})
+    usuario!: string;
 
     @ApiProperty({
         description: 'La fecha y hora del evento de auditoría',
@@ -45,8 +45,8 @@ export class EventoAuditoria {
         description: 'El rol del usuario que realizó la acción',
         example: 'admin'
     })
-    @Column({type: 'varchar', length: 100, nullable: true})
-    rol?: string;
+    @Column({type: 'varchar', length: 100})
+    rol!: string;
 
     @ApiProperty({
         description: 'El ID de la entidad afectada por la acción',
@@ -59,15 +59,15 @@ export class EventoAuditoria {
         description: 'La dirección IP pública del usuario que realizó la acción',
         example: '12.168.100.1'
     })
-    @Column({type: 'varchar', length: 15, nullable: true})
-    ip?: string; //IP pública del usuario que realiza la acción
+    @Column({type: 'varchar', length: 15})
+    ip!: string; //IP pública del usuario que realiza la acción
 
     @ApiProperty({
         description: 'La dirección MAC del usuario que realizó la acción',
         example: '00:11:22:33:44:55'
     })
-    @Column({type: 'varchar', length: 17, nullable: true})
-    mac?: string; //Dirección MAC del usuario que realiza la acción
+    @Column({type: 'varchar', length: 17})
+    mac!: string; //Dirección MAC del usuario que realiza la acción
 
     @ApiProperty({
         description: 'Datos adicionales relacionados con la acción',
